@@ -7,7 +7,7 @@ const SB_KEY=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export default function Login(){
   const router=useRouter();
   const [name,setName]=useState("");
-  const [email,setEmail]=useState("nourhigazy354@gmail.com");
+  const [email,setEmail]=useState("");
   const [state,setState]=useState<"idle"|"sending"|"sent"|"error">("idle");
   const [msg,setMsg]=useState("");
   useEffect(()=>{if(getSession())router.replace("/dashboard");},[router]);
@@ -65,12 +65,12 @@ export default function Login(){
             <span style={{flex:1,height:1,background:"#e8d9b8"}}/>أو<span style={{flex:1,height:1,background:"#e8d9b8"}}/>
           </div>
           <form onSubmit={submit} style={{display:"grid",gap:14}}>
-          <input value={name} onChange={e=>setName(e.target.value)} placeholder="اسم المعلمة" style={input} autoComplete="name"/>
-          <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="إيميل المعلمة" type="email" dir="ltr" style={input} autoComplete="email"/>
+          <input value={name} onChange={e=>setName(e.target.value)} placeholder="اسم المعلمة" aria-label="اسم المعلمة" style={input} autoComplete="name"/>
+          <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="إيميل المعلمة" aria-label="إيميل المعلمة" type="email" dir="ltr" style={input} autoComplete="email"/>
           <button className="btn" type="submit" disabled={state==="sending"}
             style={{border:0,cursor:"pointer",fontFamily:"inherit",fontSize:21,padding:"13px 16px",opacity:state==="sending"?.6:1}}>
             {state==="sending"?"جارٍ الإرسال…":"أرسلي لي رابط الدخول 📩"}</button>
-          {state==="error"&&<p style={{color:"#b91c1c",fontWeight:700,margin:0}}>{msg}</p>}
+          {state==="error"&&<p role="alert" style={{color:"#b91c1c",fontWeight:700,margin:0}}>{msg}</p>}
           </form>
         </div>}
       <p style={{color:"#8a6d3b",fontSize:14,marginTop:22}}>بدون كلمة مرور — بيوصلك رابط دخول على إيميلك، اضغطيه وبتدخلي مباشرة.</p>
