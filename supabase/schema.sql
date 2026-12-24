@@ -46,3 +46,11 @@ alter table results add column if not exists answers jsonb;
 
 -- تعدد المعلمات: كل نتيجة تخص معلمة واحدة، ولوحتها تعرض نتائجها فقط
 alter table results add column if not exists teacher_email text;
+
+-- أمان: المعلمة المسجلة تقرأ نتائجها فقط (teacher_email = إيميلها في JWT)،
+-- والنتائج القديمة بلا teacher_email لصاحبة المنصة فقط. الإدخال يبقى عامًا للطلاب.
+drop policy if exists "public read results" on results;
+drop policy if exists "teacher read own results" on results;
+create policy "teacher read own results" on results for select to authenticated
+  using (teacher_email = (auth.jwt()->>'email')
+      or (teacher_email is null and (auth.jwt()->>'email') = 'nourhigazy354@gmail.com'));
