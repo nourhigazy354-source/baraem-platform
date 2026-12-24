@@ -1,11 +1,12 @@
 "use client";
 import {Fragment,useCallback,useEffect,useState} from "react";
 import {gameLinks,examLinks} from "@/lib/content";
+import {getTeacher} from "@/lib/session";
 const SB_URL=process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SB_KEY=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const BASE="https://baraem-platform.vercel.app";
 type Answer={q:string;given:string;correct:string;type?:string};
-type Result={id:string;student_name:string;game_slug:string;score:number;total:number;created_at:string;answers?:Answer[]|null};
+type Result={id:string;student_name:string;game_slug:string;score:number;total:number;created_at:string;answers?:Answer[]|null;teacher_email?:string|null};
 const gameTitle=(slug:string)=>slug.startsWith("exam-")
   ?"📝 "+(examLinks.find(e=>e.slug===slug.slice(5))?.title||slug)
   :gameLinks.find(g=>g.slug===slug)?.title||slug;
@@ -15,13 +16,18 @@ export default function Dashboard(){
   const [names,setNames]=useState<Record<string,string>>({});
   const [copied,setCopied]=useState("");
   const [openId,setOpenId]=useState("");
+  const [teacher,setTeacher]=useState({email:"",name:""});
+  useEffect(()=>{setTeacher(getTeacher());},[]);
   const load=useCallback(async()=>{
     if(!SB_URL||!SB_KEY){setState("unconfigured");return;}
     setState("loading");
     try{
       const r=await fetch(`${SB_URL}/rest/v1/results?select=*&order=created_at.desc&limit=50`,{headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`}});
       if(!r.ok)throw new Error(String(r.status));
-      setResults(await r.json());setState("ok");
+      const all:Result[]=await r.json();
+      const me=getTeacher().email;
+      setResults(all.filter(x=>x.teacher_email?x.teacher_email.toLowerCase()===me:me==="nourhigazy354@gmail.com"));
+      setState("ok");
     }catch{setState("error");}
   },[]);
   useEffect(()=>{load();},[load]);
@@ -32,19 +38,21 @@ export default function Dashboard(){
   }
   return <main className="wrap">
     <h1>لوحة المعلمة 👩‍🏫</h1>
+    {teacher.name&&<p className="sub" style={{fontSize:21}}>أهلًا بكِ يا {teacher.name} 🌸 هذا قسمك الخاص — طلابك ونتائجهم عندك إنتِ بس.</p>}
     <div className="note">
       <p style={{fontSize:19,lineHeight:1.9}}><b>كيف تشتغل؟</b> اختاري اللعبة، اكتبي اسم الطالب، انسخي الرابط الخاص فيه وابعتيه إله. الطالب بيفتح الرابط وبيلعب اللعبة بس — ما بيشوف باقي الموقع — وبعد ما يخلّص بتظهر نتيجته هون عندك تلقائيًا 🌸</p>
     </div>
     <h2>روابط الألعاب للطلاب 🔗</h2>
     <div className="grid">{gameLinks.map(g=>{
       const name=(names[g.slug]||"").trim();
-      const link=`${BASE}/play/${g.slug}${name?`?name=${encodeURIComponent(name)}`:""}`;
+      const q=new URLSearchParams();if(name)q.set("name",name);if(teacher.email)q.set("t",teacher.email);
+      const link=`${BASE}/play/${g.slug}${q.toString()?`?${q}`:""}`;
       return <div key={g.slug} className="card">
         <h3>{g.title}</h3>
         <input value={names[g.slug]||""} onChange={e=>setNames({...names,[g.slug]:e.target.value})} placeholder="اسم الطالب / الطالبة" style={{width:"100%",fontSize:17,padding:10,borderRadius:12,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center"}}/>
         <p dir="ltr" style={{fontSize:13,wordBreak:"break-all",color:"#6b5b3e"}}>{link}</p>
         <button className="btn" style={{border:0,cursor:"pointer",fontFamily:"inherit",fontSize:17}} onClick={()=>copy(link)}>{copied===link?"تم النسخ ✅":"نسخ الرابط 📋"}</button>
-        {" "}<a className="btn" style={{background:"#d97706"}} href={`/play/${g.slug}${name?`?name=${encodeURIComponent(name)}`:""}`} target="_blank" rel="noreferrer">معاينة 👀</a>
+        {" "}<a className="btn" style={{background:"#d97706"}} href={`/play/${g.slug}${q.toString()?`?${q}`:""}`} target="_blank" rel="noreferrer">معاينة 👀</a>
       </div>;})}
     </div>
     <h2 style={{marginTop:40}}>روابط الامتحانات للطلاب 📝</h2>
@@ -52,13 +60,14 @@ export default function Dashboard(){
     <div className="grid">{examLinks.map(e=>{
       const key="exam-"+e.slug;
       const name=(names[key]||"").trim();
-      const link=`${BASE}/exam/${e.slug}${name?`?name=${encodeURIComponent(name)}`:""}`;
+      const q=new URLSearchParams();if(name)q.set("name",name);if(teacher.email)q.set("t",teacher.email);
+      const link=`${BASE}/exam/${e.slug}${q.toString()?`?${q}`:""}`;
       return <div key={e.slug} className="card">
         <h3>{e.title}</h3>
         <input value={names[key]||""} onChange={ev=>setNames({...names,[key]:ev.target.value})} placeholder="اسم الطالب / الطالبة" style={{width:"100%",fontSize:17,padding:10,borderRadius:12,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center"}}/>
         <p dir="ltr" style={{fontSize:13,wordBreak:"break-all",color:"#6b5b3e"}}>{link}</p>
         <button className="btn" style={{border:0,cursor:"pointer",fontFamily:"inherit",fontSize:17}} onClick={()=>copy(link)}>{copied===link?"تم النسخ ✅":"نسخ الرابط 📋"}</button>
-        {" "}<a className="btn" style={{background:"#d97706"}} href={`/exam/${e.slug}${name?`?name=${encodeURIComponent(name)}`:""}`} target="_blank" rel="noreferrer">معاينة 👀</a>
+        {" "}<a className="btn" style={{background:"#d97706"}} href={`/exam/${e.slug}${q.toString()?`?${q}`:""}`} target="_blank" rel="noreferrer">معاينة 👀</a>
       </div>;})}
     </div>
     <h2 style={{marginTop:40}}>نتائج الطلاب ⭐ <button className="btn" style={{border:0,cursor:"pointer",fontFamily:"inherit"}} onClick={load}>تحديث 🔄</button></h2>
