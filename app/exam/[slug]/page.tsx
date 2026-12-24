@@ -1,0 +1,143 @@
+"use client";
+import {Suspense,useState} from "react";
+import {useParams,useSearchParams} from "next/navigation";
+
+const SB_URL=process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SB_KEY=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+type Q={q:string;choices?:string[];answer?:number;model?:string};
+type Exam={title:string;emoji:string;qs:Q[]};
+const EXAMS:Record<string,Exam>={
+ "juz-amma":{title:"امتحان جزء عمّ",emoji:"📖",qs:[
+  {q:"أَكْمِلِ الْآيَةَ: ﴿قُلْ هُوَ اللَّهُ ___﴾",choices:["أَحَدٌ","الصَّمَدُ","الْكَوْثَرُ"],answer:0},
+  {q:"أَكْمِلِ الْآيَةَ: ﴿لَمْ يَلِدْ وَلَمْ ___﴾",choices:["يُقُلْ","يُولَدْ","يَنَمْ"],answer:1},
+  {q:"﴿إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ﴾ مِنْ سُورَةِ ___",choices:["الْعَصْرِ","الْفِيلِ","الْكَوْثَرِ"],answer:2},
+  {q:"أَكْمِلِ الْآيَةَ: ﴿وَمِنْ شَرِّ غَاسِقٍ إِذَا ___﴾",choices:["وَقَبَ","طَلَعَ","غَابَ"],answer:0},
+  {q:"﴿وَالْعَصْرِ ۝ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ﴾ مِنْ سُورَةِ ___",choices:["الْهُمَزَةِ","الْعَصْرِ","الْقَارِعَةِ"],answer:1},
+  {q:"أَكْمِلِ الْآيَةَ: ﴿أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَابِ ___﴾",choices:["الْفِيلِ","الْكَهْفِ","السَّبْتِ"],answer:0},
+  {q:"مَا أَوَّلُ سُورَةٍ فِي جُزْءِ عَمَّ؟",choices:["سُورَةُ النَّاسِ","سُورَةُ النَّبَإِ","سُورَةُ الْفَاتِحَةِ"],answer:1},
+  {q:"أَكْمِلِ الْآيَةَ: ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا ___﴾",choices:["خَلَقَ","عَمِلَ","قَالَ"],answer:0},
+  {q:"كَمْ عَدَدُ سُوَرِ جُزْءِ عَمَّ؟",choices:["٣٠ سُورَةً","٣٧ سُورَةً","٤٠ سُورَةً"],answer:1},
+  {q:"اِكْتُبْ آيَةً تَحْفَظُهَا مِنْ جُزْءِ عَمَّ:",model:"آية صحيحة من جزء عمّ (تصححها المعلمة)"},
+ ]},
+ "adab":{title:"امتحان الآداب — الشرب والنوم",emoji:"💧🌙",qs:[
+  {q:"مَاذَا أَقُولُ قَبْلَ أَنْ أَشْرَبَ الْمَاءَ؟",choices:["بِسْمِ اللهِ","الْحَمْدُ لِلَّهِ","السَّلَامُ عَلَيْكُمْ"],answer:0},
+  {q:"بِأَيِّ يَدٍ أَشْرَبُ الْمَاءَ؟",choices:["بِيَدِي الْيُسْرَى","بِيَدِي الْيُمْنَى","بِأَيِّ يَدٍ"],answer:1},
+  {q:"كَمْ دُفْعَةً أَشْرَبُ الْمَاءَ؟",choices:["دُفْعَةً وَاحِدَةً","ثَلَاثَ دُفَعَاتٍ","عَشْرَ دُفَعَاتٍ"],answer:1},
+  {q:"مَاذَا أَقُولُ بَعْدَ أَنْ أَشْرَبَ؟",choices:["بِسْمِ اللهِ","أَسْتَغْفِرُ اللهَ","الْحَمْدُ لِلَّهِ"],answer:2},
+  {q:"لِمَنْ أُقَدِّمُ الْمَاءَ أَوَّلًا؟",choices:["لِلْكَبِيرِ وَالصَّغِيرِ مَعًا","لِنَفْسِي أَوَّلًا","لَا أُقَدِّمُهُ لِأَحَدٍ"],answer:0},
+  {q:"مَاذَا أَفْعَلُ قَبْلَ النَّوْمِ؟",choices:["أَلْعَبُ بِالْهَاتِفِ","أَتَوَضَّأُ","آكُلُ الْحَلْوَى"],answer:1},
+  {q:"مَا السُّوَرُ الَّتِي أَقْرَؤُهَا قَبْلَ النَّوْمِ؟",choices:["الْإِخْلَاصُ وَالْفَلَقُ وَالنَّاسُ","الْبَقَرَةُ كَامِلَةً","الْكَهْفُ"],answer:0},
+  {q:"اِكْتُبْ دُعَاءَ النَّوْمِ:",model:"بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا"},
+ ]},
+ "letters":{title:"امتحان الحروف والقراءة",emoji:"🔤",qs:[
+  {q:"مَا الْحَرْفُ الْأَوَّلُ فِي كَلِمَةِ «بَاب»؟",choices:["ب","ا","م"],answer:0},
+  {q:"أَيُّ كَلِمَةٍ تَبْدَأُ بِحَرْفِ «س»؟",choices:["قَمَر","سَمَكَة","بَاب"],answer:1},
+  {q:"مَا الْحَرْفُ الْأَخِيرُ فِي كَلِمَةِ «قَلَم»؟",choices:["ق","ل","م"],answer:2},
+  {q:"أَكْمِلِ الْكَلِمَةَ: بَـ ـاب",choices:["ا","و","ي"],answer:0},
+  {q:"مَا هَذَا الْحَرْفُ؟ «ع»",choices:["غ","ع","ح"],answer:1},
+  {q:"كَلِمَةُ «نُور» تَبْدَأُ بِحَرْفِ ___",choices:["ر","و","ن"],answer:2},
+  {q:"أَيُّ كَلِمَةٍ فِيهَا حَرْفُ «ت»؟",choices:["كِتَاب","قَمَر","بَاب"],answer:0},
+  {q:"اِكْتُبْ كَلِمَةً تَبْدَأُ بِحَرْفِ «ب»:",model:"كلمة صحيحة تبدأ بحرف ب (تصححها المعلمة)"},
+ ]},
+};
+
+async function post(body:Record<string,unknown>):Promise<boolean>{
+  if(!SB_URL||!SB_KEY)return false;
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/results`,{method:"POST",
+      headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,"Content-Type":"application/json",Prefer:"return=minimal"},
+      body:JSON.stringify(body)});
+    return r.ok;
+  }catch{return false;}
+}
+
+function ExamPage(){
+  const slug=String(useParams().slug||"");
+  const exam=EXAMS[slug];
+  const preset=(useSearchParams().get("name")||"").trim();
+  const [name,setName]=useState(preset);
+  const [picked,setPicked]=useState<Record<number,number>>({});
+  const [written,setWritten]=useState<Record<number,string>>({});
+  const [state,setState]=useState<"open"|"sending"|"done"|"error">("open");
+
+  if(!exam)return <main className="wrap" style={{textAlign:"center"}}>
+    <div style={{fontSize:64}}>🌿</div><h1>هذا الامتحان غير موجود</h1>
+    <p className="sub">اسأل معلمتك عن الرابط الصحيح 🌸</p></main>;
+
+  const answered=(i:number)=>exam.qs[i].choices?picked[i]!==undefined:(written[i]||"").trim()!=="";
+
+  async function submit(){
+    const student=name.trim();
+    if(!student){alert("اكتب اسمك أولًا 🌸");return;}
+    const missing=exam.qs.filter((_,i)=>!answered(i)).length;
+    if(missing>0&&!window.confirm(`لسا في ${missing} سؤال ما جاوبت عليه. متأكد إنك بدك تنهي الامتحان؟`))return;
+    setState("sending");
+    let score=0;
+    const answers=exam.qs.map((q,i)=>{
+      if(q.choices){
+        const given=picked[i]!==undefined?q.choices[picked[i]]:"";
+        const correct=q.choices[q.answer??0];
+        if(given===correct)score++;
+        return {q:q.q,given,correct,type:"mcq"};
+      }
+      return {q:q.q,given:(written[i]||"").trim(),correct:q.model||"",type:"written"};
+    });
+    const total=exam.qs.length;
+    const base={student_name:student,game_slug:"exam-"+slug,score,total};
+    let ok=await post({...base,answers});
+    if(!ok)ok=await post(base); // answers column may not exist yet
+    setState(ok?"done":"error");
+  }
+
+  if(state==="done")return <main className="wrap" style={{textAlign:"center",paddingTop:70}}>
+    <div style={{fontSize:80}}>🎉⭐🌸</div>
+    <h1 style={{color:"#0f766e"}}>أحسنت يا {name.trim()}!</h1>
+    <p className="sub" style={{fontSize:22}}>وصلت إجاباتك لمعلمتك 🌸<br/>هي رح تصححها وتعطيك علامتك. بارك الله فيك يا بطل!</p>
+  </main>;
+
+  const locked=state==="sending";
+  return <main className="wrap" style={{maxWidth:760}}>
+    <div style={{textAlign:"center"}}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/itkan-logo.png" alt="إتقان" style={{height:64,objectFit:"contain"}}/>
+      <div style={{fontSize:52}}>{exam.emoji}</div>
+      <h1 style={{color:"#0f766e",margin:"6px 0"}}>{exam.title}</h1>
+      {preset
+        ?<p style={{fontSize:24,fontWeight:900}}>امتحان الطالب/ة: {preset} 🌸</p>
+        :<p><input value={name} onChange={e=>setName(e.target.value)} placeholder="اكتب اسمك هنا"
+            style={{fontSize:20,padding:12,borderRadius:14,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center",width:"min(340px,90%)"}}/></p>}
+      <p className="sub">جاوب على كل الأسئلة بهدوء، وبعد ما تخلّص اضغط زر «انتهيت» تحت. بالتوفيق يا بطل ⭐</p>
+    </div>
+
+    <fieldset disabled={locked} style={{border:0,margin:0,padding:0}}>
+    {exam.qs.map((q,i)=><section key={i} className="card" style={{marginTop:18}}>
+      <h3 style={{fontSize:21,lineHeight:1.8,margin:"4px 0 12px"}}>السؤال {i+1}: {q.q}</h3>
+      {q.choices
+        ?<div style={{display:"grid",gap:10}}>{q.choices.map((c,j)=>
+          <label key={j} style={{display:"flex",gap:10,alignItems:"center",fontSize:19,padding:"12px 14px",borderRadius:14,cursor:"pointer",
+            border:`2px solid ${picked[i]===j?"#0f766e":"#f0d9a8"}`,background:picked[i]===j?"#ccfbf1":"#fffdf7"}}>
+            <input type="radio" name={`q${i}`} checked={picked[i]===j} onChange={()=>setPicked({...picked,[i]:j})}
+              style={{width:22,height:22,accentColor:"#0f766e"}}/>{c}
+          </label>)}</div>
+        :<input value={written[i]||""} onChange={e=>setWritten({...written,[i]:e.target.value})}
+            placeholder="اكتب إجابتك هنا ✍️"
+            style={{width:"100%",fontSize:20,padding:14,borderRadius:14,border:"2px solid #14b8a6",fontFamily:"inherit"}}/>}
+    </section>)}
+    </fieldset>
+
+    {state==="error"&&<p className="note" style={{marginTop:20,textAlign:"center",fontSize:18}}>
+      ما وصلت الإجابات، تأكد من الإنترنت واضغط «انتهيت» مرة ثانية 🌸</p>}
+    <div style={{textAlign:"center",margin:"34px 0 50px"}}>
+      <button onClick={submit} disabled={locked} className="btn"
+        style={{border:0,cursor:locked?"wait":"pointer",fontFamily:"inherit",fontSize:26,padding:"16px 54px",opacity:locked?.6:1}}>
+        {locked?"جارٍ الإرسال…":"انتهيت ✅"}
+      </button>
+    </div>
+  </main>;
+}
+
+export default function Page(){
+  return <Suspense fallback={<main className="wrap" style={{textAlign:"center"}}><p className="sub">جارٍ تحميل الامتحان… 🌿</p></main>}>
+    <ExamPage/></Suspense>;
+}
