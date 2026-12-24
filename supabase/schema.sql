@@ -43,3 +43,6 @@ create policy "public read results" on results for select using (true);
 
 -- إجابات الامتحانات: الطالب يحل من رابطه الخاص، والمعلمة تصحح من لوحتها
 alter table results add column if not exists answers jsonb;
+
+-- تعدد المعلمات: كل نتيجة تخص معلمة واحدة، ولوحتها تعرض نتائجها فقط
+alter table results add column if not exists teacher_email text;
