@@ -1,0 +1,27 @@
+-- منصة براعم إتقان — شغّلي هذا في Supabase SQL Editor
+create extension if not exists "pgcrypto";
+create table if not exists profiles(id uuid primary key references auth.users(id) on delete cascade,email text,display_name text,role text default 'teacher',created_at timestamptz default now());
+create table if not exists games(id uuid primary key default gen_random_uuid(),owner uuid references profiles(id),title text not null,slug text unique,description text,url text,category text default 'game',is_public boolean default true,created_at timestamptz default now());
+create table if not exists questions(id uuid primary key default gen_random_uuid(),owner uuid references profiles(id),question text not null,choices jsonb,answer text,category text,created_at timestamptz default now());
+create table if not exists cards(id uuid primary key default gen_random_uuid(),owner uuid references profiles(id),title text not null,type text,content jsonb,image_url text,is_public boolean default true,created_at timestamptz default now());
+create table if not exists parties(id uuid primary key default gen_random_uuid(),owner uuid references profiles(id),title text not null,student_name text,event_date timestamptz,segments jsonb,created_at timestamptz default now());
+alter table profiles enable row level security;
+alter table games enable row level security;
+alter table questions enable row level security;
+alter table cards enable row level security;
+alter table parties enable row level security;
+-- قراءة عامة للمحتوى المنشور، وكتابة للمالكة فقط
+create policy "public read games" on games for select using (is_public);
+create policy "public read cards" on cards for select using (is_public);
+create policy "owner all games" on games for all using (auth.uid()=owner) with check (auth.uid()=owner);
+create policy "owner all questions" on questions for all using (auth.uid()=owner) with check (auth.uid()=owner);
+create policy "owner all cards" on cards for all using (auth.uid()=owner) with check (auth.uid()=owner);
+create policy "owner all parties" on parties for all using (auth.uid()=owner) with check (auth.uid()=owner);
+create policy "own profile" on profiles for all using (auth.uid()=id) with check (auth.uid()=id);
+insert into games(title,slug,description,category) values
+('لعبة التعارف — إناث','taaruf-girls','عجلة تعارف وبطاقة طالبة','game'),
+('لعبة التعارف — ذكور','taaruf-boys','نسخة الذكور','game'),
+('عجلة التحدي القرآنية','challenge-wheel','١٢ تحديًا','game'),
+('خريطة كنز جزء عمّ','juz-amma-map','٣٧ محطة','game'),
+('لعبة آداب الشرب','adab-shurb','٩ أنشطة','game')
+on conflict (slug) do nothing;
