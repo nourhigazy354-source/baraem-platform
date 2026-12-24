@@ -5,12 +5,17 @@ import {Suspense} from "react";
 
 const SB_URL=process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SB_KEY=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-async function saveResult(student_name:string,game_slug:string,score:number,total:number):Promise<boolean>{
+async function saveResult(student_name:string,game_slug:string,score:number,total:number,teacher_email:string):Promise<boolean>{
   if(!SB_URL||!SB_KEY)return false;
-  try{
-    const r=await fetch(`${SB_URL}/rest/v1/results`,{method:"POST",headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({student_name,game_slug,score,total})});
-    return r.ok;
-  }catch{return false;}
+  const post=async(body:Record<string,unknown>)=>{
+    try{
+      const r=await fetch(`${SB_URL}/rest/v1/results`,{method:"POST",headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(body)});
+      return r.ok;
+    }catch{return false;}
+  };
+  const base={student_name,game_slug,score,total};
+  if(teacher_email&&await post({...base,teacher_email}))return true;
+  return post(base); // retry without teacher_email if column missing
 }
 
 type Q={q:string;choices:string[];answer:number};
@@ -42,6 +47,7 @@ function PlayInner(){
   const params=useParams();const slug=String(params.slug||"");
   const search=useSearchParams();
   const preset=(search.get("name")||"").trim();
+  const teacher=(search.get("t")||"").trim().toLowerCase();
   const [name,setName]=useState(preset);
   const [started,setStarted]=useState(false);
   const [done,setDone]=useState(false);
@@ -55,7 +61,7 @@ function PlayInner(){
 
   async function finish(finalScore:number){
     setScore(finalScore);setDone(true);
-    if(!savedRef.current){savedRef.current=true;setSaved(await saveResult(name.trim()||"بدون اسم",slug,finalScore,total));}
+    if(!savedRef.current){savedRef.current=true;setSaved(await saveResult(name.trim()||"بدون اسم",slug,finalScore,total,teacher));}
   }
   if(!TITLES[slug])return <main className="wrap" style={{textAlign:"center"}}><h1>هذه اللعبة غير موجودة 🌸</h1></main>;
 
