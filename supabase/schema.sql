@@ -25,3 +25,18 @@ insert into games(title,slug,description,category) values
 ('خريطة كنز جزء عمّ','juz-amma-map','٣٧ محطة','game'),
 ('لعبة آداب الشرب','adab-shurb','٩ أنشطة','game')
 on conflict (slug) do nothing;
+
+-- نتائج ألعاب الطلاب: الطالب يلعب من رابطه الخاص، والنتيجة تظهر للمعلمة في لوحتها
+create table if not exists results(
+  id uuid primary key default gen_random_uuid(),
+  student_name text not null,
+  game_slug text not null,
+  score int not null default 0,
+  total int not null default 0,
+  created_at timestamptz default now()
+);
+alter table results enable row level security;
+drop policy if exists "public insert results" on results;
+create policy "public insert results" on results for insert with check (true);
+drop policy if exists "public read results" on results;
+create policy "public read results" on results for select using (true);
