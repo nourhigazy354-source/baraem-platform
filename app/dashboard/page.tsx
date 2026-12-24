@@ -1,0 +1,2 @@
+import {supabaseConfigured} from "@/lib/supabase";
+export default function Dashboard(){return <main className="wrap"><h1>لوحة المعلمة 👩‍🏫</h1><div className="note"><p><b>حالة قاعدة البيانات:</b> {supabaseConfigured?"متصلة بـ Supabase ✅":"غير مضبوطة بعد — أضيفي متغيرات البيئة في Vercel"}</p><p>هنا ستسجل المعلمة دخولها (Supabase Auth) وتدير ألعابها وبطاقاتها وطلابها. الخطوة التالية: تفعيل تسجيل الدخول بالبريد في Supabase ثم ربط الجداول في supabase/schema.sql.</p></div></main>}
