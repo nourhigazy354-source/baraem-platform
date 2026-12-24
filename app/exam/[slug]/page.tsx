@@ -55,7 +55,9 @@ async function post(body:Record<string,unknown>):Promise<boolean>{
 function ExamPage(){
   const slug=String(useParams().slug||"");
   const exam=EXAMS[slug];
-  const preset=(useSearchParams().get("name")||"").trim();
+  const search=useSearchParams();
+  const preset=(search.get("name")||"").trim();
+  const teacher=(search.get("t")||"").trim().toLowerCase();
   const [name,setName]=useState(preset);
   const [picked,setPicked]=useState<Record<number,number>>({});
   const [written,setWritten]=useState<Record<number,string>>({});
@@ -85,8 +87,13 @@ function ExamPage(){
     });
     const total=exam.qs.length;
     const base={student_name:student,game_slug:"exam-"+slug,score,total};
-    let ok=await post({...base,answers});
-    if(!ok)ok=await post(base); // answers column may not exist yet
+    const variants:Record<string,unknown>[]=[];
+    if(teacher)variants.push({...base,answers,teacher_email:teacher});
+    variants.push({...base,answers});
+    if(teacher)variants.push({...base,teacher_email:teacher});
+    variants.push(base); // answers/teacher_email columns may not exist yet
+    let ok=false;
+    for(const v of variants){ok=await post(v);if(ok)break;}
     setState(ok?"done":"error");
   }
 
