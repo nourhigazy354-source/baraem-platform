@@ -40,3 +40,6 @@ drop policy if exists "public insert results" on results;
 create policy "public insert results" on results for insert with check (true);
 drop policy if exists "public read results" on results;
 create policy "public read results" on results for select using (true);
+
+-- إجابات الامتحانات: الطالب يحل من رابطه الخاص، والمعلمة تصحح من لوحتها
+alter table results add column if not exists answers jsonb;
