@@ -7,9 +7,15 @@ export const games:Item[]=[
  {title:"لعبة آداب الشرب",desc:"تذكير بالدرس وأسئلة ممتعة",href:"/play/adab-shurb",emoji:"💧"},
 ];
 export const questions:Item[]=[
- {title:"أسئلة جزء عمّ",desc:"أسئلة سريعة وأكمل الآية",href:"/play/juz-amma",emoji:"⭐"},
- {title:"أسئلة آداب الشرب",desc:"أسئلة جاهزة للعرض أثناء الحفلة",href:"/play/adab-shurb",emoji:"💧"},
+ {title:"امتحان جزء عمّ",desc:"١٠ أسئلة: أكمل الآية واختر السورة، برابط خاص باسم الطالب",href:"/exam/juz-amma",emoji:"📖",tag:"امتحان"},
+ {title:"امتحان الآداب",desc:"آداب الشرب والنوم — ٨ أسئلة برابط خاص باسم الطالب",href:"/exam/adab",emoji:"💧",tag:"امتحان"},
+ {title:"امتحان الحروف والقراءة",desc:"للمبتدئين — ٨ أسئلة برابط خاص باسم الطالب",href:"/exam/letters",emoji:"🔤",tag:"امتحان"},
  {title:"عجلة التحدي القرآنية",desc:"تحديات سريعة للمسابقات",href:"/play/challenge-wheel",emoji:"🏆"},
+];
+export const examLinks:{slug:string;title:string}[]=[
+ {slug:"juz-amma",title:"امتحان جزء عمّ"},
+ {slug:"adab",title:"امتحان الآداب — الشرب والنوم"},
+ {slug:"letters",title:"امتحان الحروف والقراءة"},
 ];
 export const cards:Item[]=[
  {title:"بطاقة تعارف — إناث",desc:"ترحيب بالطالبات الجدد مع بطاقة للتحميل",href:"/play/taaruf-girls",emoji:"💐"},
