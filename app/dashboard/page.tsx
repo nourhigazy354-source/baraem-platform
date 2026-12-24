@@ -1,7 +1,7 @@
 "use client";
 import {Fragment,useCallback,useEffect,useState} from "react";
 import {gameLinks,examLinks} from "@/lib/content";
-import {getTeacher} from "@/lib/session";
+import {getTeacher,getSession} from "@/lib/session";
 const SB_URL=process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SB_KEY=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const BASE="https://baraem-platform.vercel.app";
@@ -22,7 +22,7 @@ export default function Dashboard(){
     if(!SB_URL||!SB_KEY){setState("unconfigured");return;}
     setState("loading");
     try{
-      const r=await fetch(`${SB_URL}/rest/v1/results?select=*&order=created_at.desc&limit=50`,{headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`}});
+      const r=await fetch(`${SB_URL}/rest/v1/results?select=*&order=created_at.desc&limit=50`,{headers:{apikey:SB_KEY,Authorization:`Bearer ${getSession()?.access_token||SB_KEY}`}});
       if(!r.ok)throw new Error(String(r.status));
       const all:Result[]=await r.json();
       const me=getTeacher().email;
@@ -49,7 +49,7 @@ export default function Dashboard(){
       const link=`${BASE}/play/${g.slug}${q.toString()?`?${q}`:""}`;
       return <div key={g.slug} className="card">
         <h3>{g.title}</h3>
-        <input value={names[g.slug]||""} onChange={e=>setNames({...names,[g.slug]:e.target.value})} placeholder="اسم الطالب / الطالبة" style={{width:"100%",fontSize:17,padding:10,borderRadius:12,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center"}}/>
+        <input value={names[g.slug]||""} onChange={e=>setNames({...names,[g.slug]:e.target.value})} placeholder="اسم الطالب / الطالبة" aria-label="اسم الطالب أو الطالبة" style={{width:"100%",fontSize:17,padding:10,borderRadius:12,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center"}}/>
         <p dir="ltr" style={{fontSize:13,wordBreak:"break-all",color:"#6b5b3e"}}>{link}</p>
         <button className="btn" style={{border:0,cursor:"pointer",fontFamily:"inherit",fontSize:17}} onClick={()=>copy(link)}>{copied===link?"تم النسخ ✅":"نسخ الرابط 📋"}</button>
         {" "}<a className="btn" style={{background:"#d97706"}} href={`/play/${g.slug}${q.toString()?`?${q}`:""}`} target="_blank" rel="noreferrer">معاينة 👀</a>
@@ -64,7 +64,7 @@ export default function Dashboard(){
       const link=`${BASE}/exam/${e.slug}${q.toString()?`?${q}`:""}`;
       return <div key={e.slug} className="card">
         <h3>{e.title}</h3>
-        <input value={names[key]||""} onChange={ev=>setNames({...names,[key]:ev.target.value})} placeholder="اسم الطالب / الطالبة" style={{width:"100%",fontSize:17,padding:10,borderRadius:12,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center"}}/>
+        <input value={names[key]||""} onChange={ev=>setNames({...names,[key]:ev.target.value})} placeholder="اسم الطالب / الطالبة" aria-label="اسم الطالب أو الطالبة" style={{width:"100%",fontSize:17,padding:10,borderRadius:12,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center"}}/>
         <p dir="ltr" style={{fontSize:13,wordBreak:"break-all",color:"#6b5b3e"}}>{link}</p>
         <button className="btn" style={{border:0,cursor:"pointer",fontFamily:"inherit",fontSize:17}} onClick={()=>copy(link)}>{copied===link?"تم النسخ ✅":"نسخ الرابط 📋"}</button>
         {" "}<a className="btn" style={{background:"#d97706"}} href={`/exam/${e.slug}${q.toString()?`?${q}`:""}`} target="_blank" rel="noreferrer">معاينة 👀</a>
