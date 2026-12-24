@@ -1,0 +1,2 @@
+import Link from "next/link";import CardGrid from "@/components/CardGrid";import {games} from "@/lib/content";
+export default function Home(){return <main className="wrap"><section className="hero"><div style={{fontSize:56}}>🌿📖⭐</div><h1>منصة براعم إتقان</h1><p className="sub">ألعاب وبطاقات وأسئلة وحفلات لبراعم القرآن أعمار ٤–٧ — كل ما تحتاجه المعلمة في مكان واحد</p><p><Link className="btn" href="/games">ابدئي بالألعاب</Link></p></section><h2>ألعابنا</h2><CardGrid items={games}/></main>}
