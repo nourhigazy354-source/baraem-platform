@@ -36,6 +36,13 @@ export default function Login(){
       setMsg("ما قدرت أبعت رابط الدخول هلأ، تأكدي من الإيميل وحاولي مرة ثانية 🌸");
     }
   }
+  function google(){
+    if(!SB_URL){setState("error");setMsg("قاعدة البيانات غير مضبوطة بعد، خبريني أصلحها.");return;}
+    const nm=name.trim();
+    if(nm){try{localStorage.setItem("baraem-teacher-pending",nm);}catch{}}
+    const redirect=encodeURIComponent("https://baraem-platform.vercel.app/dashboard");
+    window.location.href=`${SB_URL}/auth/v1/authorize?provider=google&redirect_to=${redirect}`;
+  }
   const input:React.CSSProperties={width:"100%",fontSize:19,padding:"13px 16px",borderRadius:14,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center",background:"#fffdf7",color:"#23403d"};
   return <main className="wrap" style={{maxWidth:560,paddingTop:48}}>
     <div style={{background:"#fff",border:"2px solid #f0d9a8",borderRadius:28,padding:"36px 28px",boxShadow:"0 12px 32px #00000014",textAlign:"center"}}>
@@ -48,14 +55,24 @@ export default function Login(){
       {state==="sent"
         ?<div className="note" style={{fontSize:20,lineHeight:1.9}}>✅ {msg}<br/>
           <span style={{fontSize:16}}>إذا ما وصلك، شوفي مجلد الرسائل غير المرغوبة (Spam).</span></div>
-        :<form onSubmit={submit} style={{display:"grid",gap:14,marginTop:10}}>
+        :<div style={{display:"grid",gap:14,marginTop:10}}>
+          <button type="button" onClick={google}
+            style={{display:"flex",alignItems:"center",justifyContent:"center",gap:12,width:"100%",background:"#fff",color:"#3c4043",border:"2px solid #dadce0",borderRadius:14,padding:"13px 16px",fontSize:20,fontWeight:700,fontFamily:"inherit",cursor:"pointer",boxShadow:"0 2px 8px #00000014"}}>
+            <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+            المتابعة باستخدام Google
+          </button>
+          <div style={{display:"flex",alignItems:"center",gap:12,color:"#8a6d3b",fontWeight:700}}>
+            <span style={{flex:1,height:1,background:"#e8d9b8"}}/>أو<span style={{flex:1,height:1,background:"#e8d9b8"}}/>
+          </div>
+          <form onSubmit={submit} style={{display:"grid",gap:14}}>
           <input value={name} onChange={e=>setName(e.target.value)} placeholder="اسم المعلمة" style={input} autoComplete="name"/>
           <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="إيميل المعلمة" type="email" dir="ltr" style={input} autoComplete="email"/>
           <button className="btn" type="submit" disabled={state==="sending"}
             style={{border:0,cursor:"pointer",fontFamily:"inherit",fontSize:21,padding:"13px 16px",opacity:state==="sending"?.6:1}}>
             {state==="sending"?"جارٍ الإرسال…":"أرسلي لي رابط الدخول 📩"}</button>
           {state==="error"&&<p style={{color:"#b91c1c",fontWeight:700,margin:0}}>{msg}</p>}
-        </form>}
+          </form>
+        </div>}
       <p style={{color:"#8a6d3b",fontSize:14,marginTop:22}}>بدون كلمة مرور — بيوصلك رابط دخول على إيميلك، اضغطيه وبتدخلي مباشرة.</p>
     </div>
   </main>;
