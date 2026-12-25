@@ -18,7 +18,7 @@ export default function AuthGuard({children}:{children:React.ReactNode}){
       }
       window.history.replaceState(null,"",window.location.pathname+window.location.search);
     }
-    const pub=path==="/login"||path?.startsWith("/play/")||path?.startsWith("/exam/");
+    const pub=path==="/login"||path==="/privacy"||path?.startsWith("/play/")||path?.startsWith("/exam/");
     if(!pub&&!getSession()){router.replace("/login");return;}
     setReady(true);
   },[path,router]);
