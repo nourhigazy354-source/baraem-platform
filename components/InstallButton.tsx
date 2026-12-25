@@ -1,0 +1,70 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+
+type InstallPromptEvent=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:string}>};
+
+export default function InstallButton(){
+  const deferred=useRef<InstallPromptEvent|null>(null);
+  const [ready,setReady]=useState(false);      // نافذة تثبيت Chrome جاهزة
+  const [installed,setInstalled]=useState(true); // مخفي حتى نتأكد أنه غير مثبّت
+  const [ios,setIos]=useState(false);
+  const [showHelp,setShowHelp]=useState(false);
+  const [dismissed,setDismissed]=useState(false);
+
+  useEffect(()=>{
+    if("serviceWorker" in navigator){
+      navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(()=>{});
+    }
+    const standalone=window.matchMedia("(display-mode: standalone)").matches
+      ||(navigator as unknown as {standalone?:boolean}).standalone===true;
+    setInstalled(standalone);
+    setIos(/iphone|ipad|ipod/i.test(navigator.userAgent));
+    try{if(sessionStorage.getItem("baraem-install-dismissed"))setDismissed(true);}catch{}
+    const onPrompt=(e:Event)=>{e.preventDefault();deferred.current=e as InstallPromptEvent;setReady(true);};
+    const onInstalled=()=>{setInstalled(true);deferred.current=null;setReady(false);};
+    window.addEventListener("beforeinstallprompt",onPrompt);
+    window.addEventListener("appinstalled",onInstalled);
+    return ()=>{
+      window.removeEventListener("beforeinstallprompt",onPrompt);
+      window.removeEventListener("appinstalled",onInstalled);
+    };
+  },[]);
+
+  if(installed||dismissed)return null;
+
+  async function install(){
+    if(deferred.current){
+      await deferred.current.prompt();
+      const choice=await deferred.current.userChoice.catch(()=>null);
+      deferred.current=null;setReady(false);
+      if(choice?.outcome==="accepted")setInstalled(true);
+    }else{
+      setShowHelp(v=>!v);
+    }
+  }
+  function dismiss(){
+    setDismissed(true);
+    try{sessionStorage.setItem("baraem-install-dismissed","1");}catch{}
+  }
+
+  return <div style={{position:"fixed",bottom:"calc(14px + env(safe-area-inset-bottom))",insetInlineStart:0,insetInlineEnd:0,
+      display:"flex",flexDirection:"column",alignItems:"center",gap:8,zIndex:50,padding:"0 14px",pointerEvents:"none"}}>
+    {showHelp&&<div role="note" style={{pointerEvents:"auto",background:"#fff",border:"2px solid #14b8a6",borderRadius:16,
+        padding:"12px 16px",maxWidth:420,textAlign:"center",fontSize:16,lineHeight:1.8,boxShadow:"0 10px 28px #00000022"}}>
+      {ios
+        ?<>لتثبيت التطبيق على آيفون: اضغطي زر <b>مشاركة</b> ⬆️ ثم <b>«إضافة إلى الشاشة الرئيسية»</b> 📲</>
+        :<>لتثبيت التطبيق: افتحي قائمة المتصفح <b>⋮</b> ثم اختاري <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> 📲</>}
+    </div>}
+    <div style={{pointerEvents:"auto",display:"flex",alignItems:"center",gap:6}}>
+      <button type="button" onClick={install}
+        style={{background:"#0f766e",color:"#fff",border:0,cursor:"pointer",fontFamily:"inherit",
+          fontSize:18,fontWeight:900,padding:"12px 26px",minHeight:48,borderRadius:999,
+          boxShadow:"0 10px 24px #0f766e55"}}>
+        تثبيت التطبيق 📲{ready?"":""}
+      </button>
+      <button type="button" onClick={dismiss} aria-label="إخفاء زر التثبيت"
+        style={{background:"#fff",color:"#5f4f33",border:"2px solid #ecd9ac",cursor:"pointer",fontFamily:"inherit",
+          width:40,height:40,borderRadius:999,fontSize:16,lineHeight:1}}>✕</button>
+    </div>
+  </div>;
+}
