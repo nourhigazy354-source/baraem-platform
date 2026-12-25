@@ -20,3 +20,27 @@ input,textarea,select{max-width:100%}button{font-family:inherit}img{max-width:10
 .step{background:#fff;border:2px solid var(--line);border-radius:var(--radius);padding:18px}.step b{color:var(--teal);font-size:19px}
 @media(max-width:560px){.wrap{padding:22px 14px 40px}.hero{padding:36px 14px}.header{padding:8px 12px}.brand{font-size:19px}nav a{padding:8px 11px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* Live homepage hero (Nour, 2026-12-25): animated sky, no games section */
+.homeWrap{padding-top:22px}
+.liveHero{position:relative;overflow:hidden;min-height:min(78vh,720px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,#bae6fd 0%,#ccfbf1 42%,#fef3c7 78%,#dcfce7 100%);background-size:100% 220%;animation:skyShift 14s ease-in-out infinite alternate}
+@keyframes skyShift{from{background-position:50% 0%}to{background-position:50% 100%}}
+.liveSky{position:absolute;inset:0;pointer-events:none}
+.liveSun{position:absolute;top:18px;inset-inline-start:22px;font-size:64px;line-height:1;animation:sunSpin 26s linear infinite;filter:drop-shadow(0 0 18px #facc15aa)}
+@keyframes sunSpin{to{transform:rotate(360deg)}}
+.liveCloud{position:absolute;font-size:52px;line-height:1;opacity:.92;animation:cloudDrift 30s linear infinite}
+.liveCloud.c1{top:34px;animation-duration:34s}.liveCloud.c2{top:96px;font-size:38px;animation-duration:46s;animation-delay:-18s}.liveCloud.c3{top:16px;font-size:30px;animation-duration:56s;animation-delay:-30s}
+@keyframes cloudDrift{from{left:-90px}to{left:105%}}
+.liveStar{position:absolute;font-size:20px;animation:twinkle 2.2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.75) rotate(0deg)}50%{opacity:1;transform:scale(1.2) rotate(24deg)}}
+.liveBubble{position:absolute;bottom:-70px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#ffffffd9,#7dd3fc55 55%,#38bdf833);border:2px solid #ffffff99;animation:bubbleRise 11s ease-in infinite}
+@keyframes bubbleRise{0%{transform:translateY(0) translateX(0);opacity:0}12%{opacity:.9}100%{transform:translateY(-82vh) translateX(26px);opacity:0}}
+.liveGround{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:space-around;font-size:34px}
+.liveGround span{display:inline-block;transform-origin:bottom center;animation:sproutGrow 3.4s ease-in-out infinite}
+@keyframes sproutGrow{0%,100%{transform:scale(.82) rotate(-3deg)}50%{transform:scale(1.14) rotate(3deg)}}
+.liveLogo{position:relative;width:min(210px,52vw);height:auto;object-fit:contain;animation:logoFloat 4.5s ease-in-out infinite;filter:drop-shadow(0 10px 18px #0f766e33)}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.liveHero h1,.liveHero .sub,.liveLogin{position:relative;z-index:1}
+.liveHero .sub{max-width:620px;margin:0 8px}
+.liveLogin{font-size:20px;padding:14px 34px;margin-top:18px;box-shadow:0 10px 24px #0f766e44;animation:loginPulse 2.6s ease-in-out infinite}
+@keyframes loginPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@media(max-width:560px){.liveHero{min-height:72vh}.liveSun{font-size:46px}.liveCloud{font-size:38px}.liveGround{font-size:26px}}
