@@ -1,7 +1,7 @@
 "use client";
 import {Fragment,useCallback,useEffect,useState} from "react";
 import {gameLinks,examLinks} from "@/lib/content";
-import {getTeacher,getSession,refreshSession,clearSession} from "@/lib/session";
+import {getTeacher,getSession,refreshSession,clearSession,saveTeacher,userIdFromToken} from "@/lib/session";
 import {useLang} from "@/components/LanguageProvider";
 import {LOCALES} from "@/lib/i18n";
 import ResultDetail from "@/components/ResultDetail";
@@ -25,8 +25,13 @@ export default function Dashboard(){
   const [names,setNames]=useState<Record<string,string>>({});
   const [copied,setCopied]=useState("");
   const [openId,setOpenId]=useState("");
-  const [teacher,setTeacher]=useState({email:"",name:""});
-  useEffect(()=>{setTeacher(getTeacher());},[]);
+  const [teacher,setTeacher]=useState({email:"",name:"",surname:""});
+  const [nameForm,setNameForm]=useState({name:"",surname:""});
+  const [nameSaved,setNameSaved]=useState(false);
+  useEffect(()=>{const th=getTeacher();setTeacher(th);
+    const parts=th.name.trim().split(/\s+/);
+    setNameForm({name:th.surname?parts.slice(0,-1).join(" ")||th.name:th.name,surname:th.surname||(parts.length>1?parts[parts.length-1]:"")});
+  },[]);
   const load=useCallback(async()=>{
     if(!SB_URL||!SB_KEY){setState("unconfigured");return;}
     setState("loading");
@@ -59,6 +64,24 @@ export default function Dashboard(){
     }catch{setState("error");}
   },[]);
   useEffect(()=>{load();},[load]);
+  async function saveName(){
+    const nm=nameForm.name.trim(),sn=nameForm.surname.trim();
+    if(!nm||!sn)return;
+    const full=[nm,sn].join(" ");
+    saveTeacher(teacher.email,full,sn);
+    setTeacher({...teacher,name:full,surname:sn});setNameSaved(true);
+    const session=getSession();
+    if(SB_URL&&SB_KEY&&session?.access_token){
+      try{await fetch(`${SB_URL}/auth/v1/user`,{method:"PUT",
+        headers:{apikey:SB_KEY,Authorization:`Bearer ${session.access_token}`,"Content-Type":"application/json"},
+        body:JSON.stringify({data:{teacher_name:full,teacher_surname:sn,full_name:full,name:full}})});
+        const uid=userIdFromToken(session.access_token);
+        if(uid)await fetch(`${SB_URL}/rest/v1/profiles?on_conflict=id`,{method:"POST",
+          headers:{apikey:SB_KEY,Authorization:`Bearer ${session.access_token}`,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
+          body:JSON.stringify({id:uid,email:teacher.email,display_name:full,first_name:nm,surname:sn,role:"teacher"})});
+      }catch{}
+    }
+  }
   async function copy(link:string){
     try{await navigator.clipboard.writeText(link);}catch{
       const t=document.createElement("textarea");t.value=link;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();}
@@ -67,13 +90,23 @@ export default function Dashboard(){
   return <main className="wrap">
     <h1>{t("dash.title")}</h1>
     {teacher.name&&<p className="sub" style={{fontSize:21}}>{t("dash.hello",{name:teacher.name})}</p>}
+    <div className="note" style={{borderColor:teacher.surname?"":"#f59e0b"}}>
+      <p style={{fontSize:19,lineHeight:1.9,margin:"0 0 8px"}}><b>{t("dash.settingsTitle")}</b> {t("dash.settingsHint")}</p>
+      {!teacher.surname&&<p role="alert" style={{color:"#b45309",fontWeight:900,margin:"0 0 10px"}}>{t("dash.nameMissing")}</p>}
+      <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
+        <input value={nameForm.name} onChange={e=>{setNameForm({...nameForm,name:e.target.value});setNameSaved(false);}} placeholder={t("login.teacherName")} aria-label={t("login.teacherName")} style={{flex:"1 1 160px",fontSize:17,padding:10,borderRadius:12,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center"}}/>
+        <input value={nameForm.surname} onChange={e=>{setNameForm({...nameForm,surname:e.target.value});setNameSaved(false);}} placeholder={t("login.teacherSurname")} aria-label={t("login.teacherSurname")} style={{flex:"1 1 160px",fontSize:17,padding:10,borderRadius:12,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center"}}/>
+        <button className="btn" style={{border:0,cursor:"pointer",fontFamily:"inherit",fontSize:17}} onClick={saveName}>{t("dash.saveName")}</button>
+      </div>
+      {nameSaved&&<p role="status" style={{color:"#0f766e",fontWeight:900,margin:"10px 0 0"}}>{t("dash.nameSaved")}</p>}
+    </div>
     <div className="note">
       <p style={{fontSize:19,lineHeight:1.9}}><b>{t("dash.how")}</b> {t("dash.howText")}</p>
     </div>
     <h2>{t("dash.gameLinks")}</h2>
     <div className="grid">{gameLinks.map(g=>{
       const name=(names[g.slug]||"").trim();
-      const q=new URLSearchParams();if(name)q.set("name",name);if(teacher.email)q.set("t",teacher.email);
+      const q=new URLSearchParams();if(name)q.set("name",name);if(teacher.email)q.set("t",teacher.email);if(teacher.name)q.set("tn",teacher.name);
       const link=`${BASE}/play/${g.slug}${q.toString()?`?${q}`:""}`;
       return <div key={g.slug} className="card">
         <h3>{t("item."+g.slug+".t")}</h3>
@@ -89,7 +122,7 @@ export default function Dashboard(){
     <div className="grid">{examLinks.map(e=>{
       const key="exam-"+e.slug;
       const name=(names[key]||"").trim();
-      const q=new URLSearchParams();if(name)q.set("name",name);if(teacher.email)q.set("t",teacher.email);
+      const q=new URLSearchParams();if(name)q.set("name",name);if(teacher.email)q.set("t",teacher.email);if(teacher.name)q.set("tn",teacher.name);
       const link=`${BASE}/exam/${e.slug}${q.toString()?`?${q}`:""}`;
       return <div key={e.slug} className="card">
         <h3>{t("exam."+e.slug)}</h3>
