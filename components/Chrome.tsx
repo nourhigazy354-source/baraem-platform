@@ -13,7 +13,7 @@ function Footer(){
 
 export default function Chrome({children}:{children:React.ReactNode}){
   const path=usePathname();
-  const studentPage=path?.startsWith("/play/")||path?.startsWith("/exam/");
+  const studentPage=path?.startsWith("/play/")||path?.startsWith("/exam/")||path?.startsWith("/party/");
   const standalone=path==="/login"||path==="/privacy"||studentPage;
   const body=standalone
     ? <>{children}{!studentPage&&<InstallButton/>}</>
