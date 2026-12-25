@@ -66,7 +66,7 @@ function PlayInner(){
   if(!TITLES[slug])return <main className="wrap" style={{textAlign:"center"}}><h1>هذه اللعبة غير موجودة 🌸</h1></main>;
 
   return <main className="wrap" style={{maxWidth:760}}>
-    <div style={{textAlign:"center"}}><img src="/baraem-itkan-logo.jpg" alt="براعم إتقان" style={{height:96,objectFit:"contain"}}/><h1 style={{color:"#0f766e"}}>{TITLES[slug]}</h1></div>
+    <div style={{textAlign:"center"}}><img src="/baraem-itkan-logo.png" alt="براعم إتقان" style={{height:96,objectFit:"contain"}}/><h1 style={{color:"#0f766e"}}>{TITLES[slug]}</h1></div>
     {!started&&<div className="note" style={{textAlign:"center"}}>
       {preset?<><h2>أَهْلًا وَسَهْلًا بِكَ يَا {preset} 🌟</h2><p className="sub">معلمتك أرسلت لك هذه اللعبة خصيصًا لك!</p></>:<><h2>أَهْلًا وَسَهْلًا 🌟</h2><p className="sub">اكتب اسمك ثم ابدأ اللعب</p>
       <input value={name} onChange={e=>setName(e.target.value)} placeholder="اسم الطالب / الطالبة" style={{fontSize:20,padding:12,borderRadius:14,border:"2px solid #14b8a6",width:"90%",textAlign:"center",fontFamily:"inherit"}}/></>}
