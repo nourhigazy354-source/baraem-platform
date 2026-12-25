@@ -5,6 +5,7 @@ export const games:Item[]=[
  {id:"challenge-wheel",title:"عجلة التحدي القرآنية",desc:"١٢ تحديًا ممتعًا لأعمار ٤–٧",href:"/play/challenge-wheel",emoji:"🎡"},
  {id:"juz-amma",title:"خريطة كنز جزء عمّ",desc:"٣٧ محطة سورة من الناس إلى النبأ، تقدم محفوظ وشهادة عند الكنز",href:"/play/juz-amma",emoji:"🗺️"},
  {id:"adab-shurb",title:"لعبة آداب الشرب",desc:"تذكير بالدرس و٩ أنشطة متنوعة: ترتيب ومطابقة وصح/خطأ ونشاط حركي",href:"/play/adab-shurb",emoji:"💧"},
+ {id:"fatha-sukun",title:"الفتحة مع السكون",desc:"قارئ يقرأ وهي تردد، بطاقات ناطقة، صيد السكون وبالونات كلمات — ٦ مستويات قصيرة لعمر ٤ سنوات",href:"/play/fatha-sukun",emoji:"🎈",tag:"new"},
 ];
 export const questions:Item[]=[
  {id:"q-juz-amma",title:"امتحان جزء عمّ",desc:"١٠ أسئلة: أكمل الآية واختر السورة، برابط خاص باسم الطالب",href:"/exam/juz-amma",emoji:"📖",tag:"exam"},
@@ -32,4 +33,5 @@ export const gameLinks:{slug:string;title:string}[]=[
  {slug:"challenge-wheel",title:"عجلة التحدي القرآنية"},
  {slug:"juz-amma",title:"خريطة كنز جزء عمّ"},
  {slug:"adab-shurb",title:"لعبة آداب الشرب"},
+ {slug:"fatha-sukun",title:"الفتحة مع السكون"},
 ];
