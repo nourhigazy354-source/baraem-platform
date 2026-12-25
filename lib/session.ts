@@ -39,17 +39,47 @@ export async function refreshSession(sbUrl:string,sbKey:string):Promise<Session|
       email:String(data.user?.email||s.email||emailFromToken(data.access_token)).toLowerCase()});
   }catch{return null;}
 }
-export function getTeacher():{email:string;name:string}{
+export function nameFromToken(token:string):string{
+  try{
+    const p=token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+    const json=JSON.parse(decodeURIComponent(escape(atob(p))));
+    const m=json.user_metadata||{};
+    return String(m.teacher_name||m.full_name||m.name||"").trim();
+  }catch{return "";}
+}
+export function surnameFromToken(token:string):string{
+  try{
+    const p=token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+    const json=JSON.parse(decodeURIComponent(escape(atob(p))));
+    const m=json.user_metadata||{};
+    return String(m.teacher_surname||m.family_name||"").trim();
+  }catch{return "";}
+}
+export function getTeacher():{email:string;name:string;surname:string}{
   const s=getSession();const email=(s?.email||"").toLowerCase();
+  // Name saved at signup lives in Supabase user metadata (inside the JWT),
+  // so it shows after password login on any device, not only this browser.
+  const metaName=s?.access_token?nameFromToken(s.access_token):"";
+  const metaSurname=s?.access_token?surnameFromToken(s.access_token):"";
   try{
     const t=JSON.parse(localStorage.getItem(TEACHER_KEY)||"{}");
-    if(t.email&&String(t.email).toLowerCase()===email&&t.name)return{email,name:String(t.name)};
+    const localOk=t.email&&String(t.email).toLowerCase()===email;
+    const name=metaName||(localOk?String(t.name||""):"");
+    const surname=metaSurname||(localOk?String(t.surname||""):"");
+    if(name){saveTeacher(email,name,surname);return{email,name,surname};}
   }catch{}
-  return{email,name:email?email.split("@")[0]:""};
+  return{email,name:email?email.split("@")[0]:"",surname:metaSurname};
 }
-export function saveTeacher(email:string,name:string){
-  try{localStorage.setItem(TEACHER_KEY,JSON.stringify({email:email.toLowerCase(),name}));}catch{}
+export function saveTeacher(email:string,name:string,surname=""){
+  try{localStorage.setItem(TEACHER_KEY,JSON.stringify({email:email.toLowerCase(),name,surname}));}catch{}
 }
 export function clearSession(){
   try{localStorage.removeItem(SESSION_KEY);}catch{}
+}
+
+export function userIdFromToken(token:string):string{
+  try{
+    const p=token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+    return String(JSON.parse(decodeURIComponent(escape(atob(p)))).sub||"");
+  }catch{return "";}
 }
