@@ -11,6 +11,7 @@ const SECTION_KEYS: Record<string, string> = {
   wheel: "dash.secWheel",
   this: "dash.secThis",
   balloons: "dash.secBalloons",
+  adab: "dash.secAdab",
 };
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
