@@ -1,16 +1,80 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {useRouter} from "next/navigation";
-import {getSession,saveTeacher} from "@/lib/session";
+import {getSession,saveSession,saveTeacher,emailFromToken} from "@/lib/session";
 const SB_URL=process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SB_KEY=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const GOOGLE_CLIENT_ID=process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+declare global{interface Window{google?:any}}
 export default function Login(){
   const router=useRouter();
   const [name,setName]=useState("");
   const [email,setEmail]=useState("");
   const [state,setState]=useState<"idle"|"sending"|"sent"|"error">("idle");
   const [msg,setMsg]=useState("");
+  const [gisFailed,setGisFailed]=useState(false);
+  const gisRef=useRef<HTMLDivElement>(null);
+  const nameRef=useRef("");
+  useEffect(()=>{nameRef.current=name;},[name]);
   useEffect(()=>{if(getSession())router.replace("/dashboard");},[router]);
+  useEffect(()=>{
+    if(!GOOGLE_CLIENT_ID)return;
+    let cancelled=false;
+    async function sha256Hex(text:string){
+      const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+    }
+    async function onCredential(resp:{credential?:string},rawNonce:string){
+      if(!resp.credential||!SB_URL||!SB_KEY){setState("error");setMsg("ما قدرت أكمل تسجيل الدخول بـ Google، حاولي مرة ثانية 🌸");return;}
+      setState("sending");setMsg("");
+      try{
+        const r=await fetch(`${SB_URL}/auth/v1/token?grant_type=id_token`,{
+          method:"POST",
+          headers:{apikey:SB_KEY,"Content-Type":"application/json"},
+          body:JSON.stringify({provider:"google",id_token:resp.credential,nonce:rawNonce})});
+        const data=await r.json().catch(()=>null);
+        if(!r.ok||!data?.access_token)throw new Error("google id_token exchange failed");
+        const email=String(data.user?.email||emailFromToken(data.access_token)).toLowerCase();
+        saveSession({access_token:data.access_token,refresh_token:data.refresh_token||undefined,
+          expires_at:data.expires_at?Number(data.expires_at):(data.expires_in?Math.floor(Date.now()/1000)+Number(data.expires_in):undefined),
+          email});
+        let pending="";try{pending=localStorage.getItem("baraem-teacher-pending")||"";}catch{}
+        const nm=nameRef.current.trim()||pending.trim()||String(data.user?.user_metadata?.full_name||data.user?.user_metadata?.name||"").trim();
+        if(email&&nm)saveTeacher(email,nm);
+        try{localStorage.removeItem("baraem-teacher-pending");}catch{}
+        router.replace("/dashboard");
+      }catch{
+        setState("error");setMsg("ما قدرت أكمل تسجيل الدخول بـ Google، حاولي مرة ثانية 🌸");
+      }
+    }
+    async function init(){
+      try{
+        const rawNonce=crypto.randomUUID();
+        const hashedNonce=await sha256Hex(rawNonce);
+        if(cancelled||!window.google?.accounts?.id||!gisRef.current)throw new Error("GIS unavailable");
+        window.google.accounts.id.initialize({
+          client_id:GOOGLE_CLIENT_ID,
+          callback:(resp:{credential?:string})=>{void onCredential(resp,rawNonce);},
+          nonce:hashedNonce,auto_select:false,cancel_on_tap_outside:true});
+        gisRef.current.innerHTML="";
+        window.google.accounts.id.renderButton(gisRef.current,{
+          type:"standard",theme:"outline",size:"large",text:"continue_with",
+          shape:"rectangular",logo_alignment:"left",locale:"ar",
+          width:Math.min(400,Math.max(240,gisRef.current.clientWidth||400))});
+      }catch{if(!cancelled)setGisFailed(true);}
+    }
+    if(window.google?.accounts?.id){void init();}
+    else{
+      const existing=document.querySelector<HTMLScriptElement>('script[src="https://accounts.google.com/gsi/client"]');
+      const script=existing||document.createElement("script");
+      const onLoad=()=>{void init();};
+      const onError=()=>{if(!cancelled)setGisFailed(true);};
+      script.addEventListener("load",onLoad);script.addEventListener("error",onError);
+      if(!existing){script.src="https://accounts.google.com/gsi/client";script.async=true;script.defer=true;document.head.appendChild(script);}
+      return ()=>{cancelled=true;script.removeEventListener("load",onLoad);script.removeEventListener("error",onError);};
+    }
+    return ()=>{cancelled=true;};
+  },[router]);
   async function submit(e:React.FormEvent){
     e.preventDefault();
     const em=email.trim().toLowerCase();const nm=name.trim();
@@ -56,11 +120,13 @@ export default function Login(){
         ?<div className="note" style={{fontSize:20,lineHeight:1.9}}>✅ {msg}<br/>
           <span style={{fontSize:16}}>إذا ما وصلك، شوفي مجلد الرسائل غير المرغوبة (Spam).</span></div>
         :<div style={{display:"grid",gap:14,marginTop:10}}>
-          <button type="button" onClick={google}
+          {GOOGLE_CLIENT_ID&&!gisFailed
+            ?<div ref={gisRef} aria-label="المتابعة باستخدام Google" style={{display:"flex",justifyContent:"center",minHeight:44,width:"100%"}}/>
+            :          <button type="button" onClick={google}
             style={{display:"flex",alignItems:"center",justifyContent:"center",gap:12,width:"100%",background:"#fff",color:"#3c4043",border:"2px solid #dadce0",borderRadius:14,padding:"13px 16px",fontSize:20,fontWeight:700,fontFamily:"inherit",cursor:"pointer",boxShadow:"0 2px 8px #00000014"}}>
             <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
             المتابعة باستخدام Google
-          </button>
+          </button>}
           <div style={{display:"flex",alignItems:"center",gap:12,color:"#8a6d3b",fontWeight:700}}>
             <span style={{flex:1,height:1,background:"#e8d9b8"}}/>أو<span style={{flex:1,height:1,background:"#e8d9b8"}}/>
           </div>
