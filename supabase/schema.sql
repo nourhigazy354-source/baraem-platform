@@ -96,3 +96,31 @@ create policy "teacher delete own game configs" on game_configs for delete to au
   using (teacher_email = (auth.jwt()->>'email'));
 grant select on game_configs to anon, authenticated;
 grant insert, update, delete on game_configs to authenticated;
+
+-- عناصر تنشئها المعلمة بنفسها: امتحانات خاصة وحفلات (منشئ الأسئلة/الحفلات).
+-- الطالب يقرأ عنصره من رابطه الشخصي دون دخول (قراءة عامة لهذا الجدول فقط،
+-- محتواه أسئلة/فقرات حفلة لا بيانات خاصة)، وكل معلمة تكتب/تعدّل عناصرها هي فقط.
+create table if not exists teacher_items(
+  id uuid primary key default gen_random_uuid(),
+  teacher_email text not null,
+  kind text not null check (kind in ('exam','party')),
+  title text not null,
+  payload jsonb not null,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+alter table teacher_items enable row level security;
+drop policy if exists "public read teacher items" on teacher_items;
+create policy "public read teacher items" on teacher_items for select using (true);
+drop policy if exists "teacher insert own items" on teacher_items;
+create policy "teacher insert own items" on teacher_items for insert to authenticated
+  with check (teacher_email = (auth.jwt()->>'email'));
+drop policy if exists "teacher update own items" on teacher_items;
+create policy "teacher update own items" on teacher_items for update to authenticated
+  using (teacher_email = (auth.jwt()->>'email'))
+  with check (teacher_email = (auth.jwt()->>'email'));
+drop policy if exists "teacher delete own items" on teacher_items;
+create policy "teacher delete own items" on teacher_items for delete to authenticated
+  using (teacher_email = (auth.jwt()->>'email'));
+grant select on teacher_items to anon, authenticated;
+grant insert, update, delete on teacher_items to authenticated;
