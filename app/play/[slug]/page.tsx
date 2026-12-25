@@ -5,6 +5,8 @@ import { useLang } from "@/components/LanguageProvider";
 import GameShell from "@/components/games/GameShell";
 import AdabShurbGame from "@/components/games/adab-shurb/AdabShurbGame";
 import { ADAB_TOTAL } from "@/lib/games/adab-shurb";
+import FathaSukunGame from "@/components/games/fatha-sukun/FathaSukunGame";
+import { FATHA_TOTAL } from "@/lib/games/fatha-sukun";
 import ChallengeWheel from "@/components/games/ChallengeWheel";
 import TaarufGame from "@/components/games/taaruf/TaarufGame";
 import TreasureMap from "@/components/games/juz-amma/TreasureMap";
@@ -34,7 +36,7 @@ function PlayInner() {
 
   const isTaaruf = slug === "taaruf-girls" || slug === "taaruf-boys";
   const female = isTaaruf ? slug === "taaruf-girls" : undefined;
-  const total = slug === "adab-shurb" ? ADAB_TOTAL : slug === "challenge-wheel" ? challenges.length : isTaaruf ? TAARUF_TOTAL : slug === "juz-amma" ? JUZ_TOTAL : 0;
+  const total = slug === "adab-shurb" ? ADAB_TOTAL : slug === "challenge-wheel" ? challenges.length : isTaaruf ? TAARUF_TOTAL : slug === "juz-amma" ? JUZ_TOTAL : slug === "fatha-sukun" ? FATHA_TOTAL : 0;
 
   // أي نتائج منتظرة من زيارة سابقة تُعاد محاولتها الآن
   useEffect(() => {
@@ -102,6 +104,7 @@ function PlayInner() {
       onRetrySend={retrySend}
     >
       {slug === "adab-shurb" && <AdabShurbGame onFinish={finish} />}
+      {slug === "fatha-sukun" && <FathaSukunGame name={name} onFinish={finish} />}
       {slug === "challenge-wheel" && (challengesReady ? <ChallengeWheel items={challenges} onFinish={finish} /> : <p className="sub" style={{ textAlign: "center" }}>{t("play.loading")}</p>)}
       {slug === "juz-amma" && (
         <TreasureMap
