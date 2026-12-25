@@ -11,8 +11,10 @@ const SB_URL=process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SB_KEY=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const BASE="https://baraem-platform.vercel.app";
 type Result=ResultRecord;
-const gameTitle=(slug:string,t:(k:string)=>string)=>slug.startsWith("exam-")
-  ?"📝 "+(examLinks.some(e=>e.slug===slug.slice(5))?t("exam."+slug.slice(5)):slug)
+const gameTitle=(slug:string,t:(k:string)=>string)=>slug==="party"
+  ?"🎉 "+t("party.resultTitle")
+  :slug.startsWith("exam-")
+  ?"📝 "+(examLinks.some(e=>e.slug===slug.slice(5))?t("exam."+slug.slice(5)):slug.startsWith("exam-custom")?t("examBuilder.customExam"):slug)
   :gameLinks.some(g=>g.slug===slug)?t("item."+slug+".t"):slug;
 export default function Dashboard(){
   const {t,lang}=useLang();
