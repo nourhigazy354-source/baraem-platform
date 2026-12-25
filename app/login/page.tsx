@@ -111,7 +111,7 @@ export default function Login(){
   return <main className="wrap" style={{maxWidth:560,paddingTop:48}}>
     <div style={{background:"#fff",border:"2px solid #f0d9a8",borderRadius:28,padding:"36px 28px",boxShadow:"0 12px 32px #00000014",textAlign:"center"}}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/itkan-logo.png" alt="إتقان للتعليم والتنمية" style={{height:84,objectFit:"contain"}}/>
+      <img src="/baraem-itkan-logo.jpg" alt="براعم إتقان" style={{height:150,objectFit:"contain"}}/>
       <div style={{fontSize:44}}>🌿📖⭐</div>
       <h1 style={{color:"#0f766e",margin:"8px 0"}}>تسجيل دخول المعلمة</h1>
       <p className="sub" style={{lineHeight:1.9}}>أهلًا وسهلًا بكِ في منصة براعم إتقان 🌸<br/>
