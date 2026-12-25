@@ -4,6 +4,7 @@ export default function manifest():MetadataRoute.Manifest{
     name:"منصة براعم إتقان",
     short_name:"براعم إتقان",
     description:"ألعاب وبطاقات وحفلات لبراعم القرآن ٤–٧",
+    id:"/",
     start_url:"/",
     scope:"/",
     display:"standalone",
