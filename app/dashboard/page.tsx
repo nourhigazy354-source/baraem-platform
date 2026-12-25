@@ -2,15 +2,18 @@
 import {Fragment,useCallback,useEffect,useState} from "react";
 import {gameLinks,examLinks} from "@/lib/content";
 import {getTeacher,getSession,refreshSession,clearSession} from "@/lib/session";
+import {useLang} from "@/components/LanguageProvider";
+import {LOCALES} from "@/lib/i18n";
 const SB_URL=process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SB_KEY=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const BASE="https://baraem-platform.vercel.app";
 type Answer={q:string;given:string;correct:string;type?:string};
 type Result={id:string;student_name:string;game_slug:string;score:number;total:number;created_at:string;answers?:Answer[]|null;teacher_email?:string|null};
-const gameTitle=(slug:string)=>slug.startsWith("exam-")
-  ?"📝 "+(examLinks.find(e=>e.slug===slug.slice(5))?.title||slug)
-  :gameLinks.find(g=>g.slug===slug)?.title||slug;
+const gameTitle=(slug:string,t:(k:string)=>string)=>slug.startsWith("exam-")
+  ?"📝 "+(examLinks.some(e=>e.slug===slug.slice(5))?t("exam."+slug.slice(5)):slug)
+  :gameLinks.some(g=>g.slug===slug)?t("item."+slug+".t"):slug;
 export default function Dashboard(){
+  const {t,lang}=useLang();
   const [results,setResults]=useState<Result[]>([]);
   const [state,setState]=useState<"loading"|"ok"|"error"|"unconfigured">("loading");
   const [names,setNames]=useState<Record<string,string>>({});
@@ -46,46 +49,46 @@ export default function Dashboard(){
     setCopied(link);setTimeout(()=>setCopied(""),2500);
   }
   return <main className="wrap">
-    <h1>لوحة المعلمة 👩‍🏫</h1>
-    {teacher.name&&<p className="sub" style={{fontSize:21}}>أهلًا بكِ يا {teacher.name} 🌸 هذا قسمك الخاص — طلابك ونتائجهم عندك إنتِ بس.</p>}
+    <h1>{t("dash.title")}</h1>
+    {teacher.name&&<p className="sub" style={{fontSize:21}}>{t("dash.hello",{name:teacher.name})}</p>}
     <div className="note">
-      <p style={{fontSize:19,lineHeight:1.9}}><b>كيف تشتغل؟</b> اختاري اللعبة، اكتبي اسم الطالب، انسخي الرابط الخاص فيه وابعتيه إله. الطالب بيفتح الرابط وبيلعب اللعبة بس — ما بيشوف باقي الموقع — وبعد ما يخلّص بتظهر نتيجته هون عندك تلقائيًا 🌸</p>
+      <p style={{fontSize:19,lineHeight:1.9}}><b>{t("dash.how")}</b> {t("dash.howText")}</p>
     </div>
-    <h2>روابط الألعاب للطلاب 🔗</h2>
+    <h2>{t("dash.gameLinks")}</h2>
     <div className="grid">{gameLinks.map(g=>{
       const name=(names[g.slug]||"").trim();
       const q=new URLSearchParams();if(name)q.set("name",name);if(teacher.email)q.set("t",teacher.email);
       const link=`${BASE}/play/${g.slug}${q.toString()?`?${q}`:""}`;
       return <div key={g.slug} className="card">
-        <h3>{g.title}</h3>
-        <input value={names[g.slug]||""} onChange={e=>setNames({...names,[g.slug]:e.target.value})} placeholder="اسم الطالب / الطالبة" aria-label="اسم الطالب أو الطالبة" style={{width:"100%",fontSize:17,padding:10,borderRadius:12,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center"}}/>
+        <h3>{t("item."+g.slug+".t")}</h3>
+        <input value={names[g.slug]||""} onChange={e=>setNames({...names,[g.slug]:e.target.value})} placeholder={t("dash.studentName")} aria-label={t("dash.studentName")} style={{width:"100%",fontSize:17,padding:10,borderRadius:12,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center"}}/>
         <p dir="ltr" style={{fontSize:13,wordBreak:"break-all",color:"#6b5b3e"}}>{link}</p>
-        <button className="btn" style={{border:0,cursor:"pointer",fontFamily:"inherit",fontSize:17}} onClick={()=>copy(link)}>{copied===link?"تم النسخ ✅":"نسخ الرابط 📋"}</button>
-        {" "}<a className="btn" style={{background:"#d97706"}} href={`/play/${g.slug}${q.toString()?`?${q}`:""}`} target="_blank" rel="noreferrer">معاينة 👀</a>
+        <button className="btn" style={{border:0,cursor:"pointer",fontFamily:"inherit",fontSize:17}} onClick={()=>copy(link)}>{copied===link?t("dash.copied"):t("dash.copy")}</button>
+        {" "}<a className="btn" style={{background:"#d97706"}} href={`/play/${g.slug}${q.toString()?`?${q}`:""}`} target="_blank" rel="noreferrer">{t("dash.preview")}</a>
       </div>;})}
     </div>
-    <h2 style={{marginTop:40}}>روابط الامتحانات للطلاب 📝</h2>
-    <p className="sub">اختاري الامتحان واكتبي اسم الطالب وانسخي رابطه الخاص. الطالب بيحل وبيضغط «انتهيت»، وإجاباته بتوصلك هون تحت عشان تصححيها وتعطيه علامته 🌸</p>
+    <h2 style={{marginTop:40}}>{t("dash.examLinks")}</h2>
+    <p className="sub">{t("dash.examSub")}</p>
     <div className="grid">{examLinks.map(e=>{
       const key="exam-"+e.slug;
       const name=(names[key]||"").trim();
       const q=new URLSearchParams();if(name)q.set("name",name);if(teacher.email)q.set("t",teacher.email);
       const link=`${BASE}/exam/${e.slug}${q.toString()?`?${q}`:""}`;
       return <div key={e.slug} className="card">
-        <h3>{e.title}</h3>
-        <input value={names[key]||""} onChange={ev=>setNames({...names,[key]:ev.target.value})} placeholder="اسم الطالب / الطالبة" aria-label="اسم الطالب أو الطالبة" style={{width:"100%",fontSize:17,padding:10,borderRadius:12,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center"}}/>
+        <h3>{t("exam."+e.slug)}</h3>
+        <input value={names[key]||""} onChange={ev=>setNames({...names,[key]:ev.target.value})} placeholder={t("dash.studentName")} aria-label={t("dash.studentName")} style={{width:"100%",fontSize:17,padding:10,borderRadius:12,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center"}}/>
         <p dir="ltr" style={{fontSize:13,wordBreak:"break-all",color:"#6b5b3e"}}>{link}</p>
-        <button className="btn" style={{border:0,cursor:"pointer",fontFamily:"inherit",fontSize:17}} onClick={()=>copy(link)}>{copied===link?"تم النسخ ✅":"نسخ الرابط 📋"}</button>
-        {" "}<a className="btn" style={{background:"#d97706"}} href={`/exam/${e.slug}${q.toString()?`?${q}`:""}`} target="_blank" rel="noreferrer">معاينة 👀</a>
+        <button className="btn" style={{border:0,cursor:"pointer",fontFamily:"inherit",fontSize:17}} onClick={()=>copy(link)}>{copied===link?t("dash.copied"):t("dash.copy")}</button>
+        {" "}<a className="btn" style={{background:"#d97706"}} href={`/exam/${e.slug}${q.toString()?`?${q}`:""}`} target="_blank" rel="noreferrer">{t("dash.preview")}</a>
       </div>;})}
     </div>
-    <h2 style={{marginTop:40}}>نتائج الطلاب ⭐ <button className="btn" style={{border:0,cursor:"pointer",fontFamily:"inherit"}} onClick={load}>تحديث 🔄</button></h2>
-    {state==="loading"&&<p className="sub">جارٍ تحميل النتائج…</p>}
-    {state==="unconfigured"&&<p className="sub">قاعدة البيانات غير مضبوطة بعد — أضيفي متغيرات البيئة في Vercel.</p>}
-    {state==="error"&&<p className="sub">ما قدرت أجيب النتائج — تأكدي أن جدول results موجود في Supabase، ثم اضغطي تحديث.</p>}
-    {state==="ok"&&results.length===0&&<p className="sub">لسا ما في نتائج. ابعتي رابط لعبة لطالب، وبعد ما يلعب بتظهر نتيجته هون 🌸</p>}
+    <h2 style={{marginTop:40}}>{t("dash.results")} <button className="btn" style={{border:0,cursor:"pointer",fontFamily:"inherit"}} onClick={load}>{t("dash.refresh")}</button></h2>
+    {state==="loading"&&<p className="sub">{t("dash.loading")}</p>}
+    {state==="unconfigured"&&<p className="sub">{t("dash.unconfigured")}</p>}
+    {state==="error"&&<p className="sub">{t("dash.error")}</p>}
+    {state==="ok"&&results.length===0&&<p className="sub">{t("dash.empty")}</p>}
     {state==="ok"&&results.length>0&&<div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",background:"#fff",borderRadius:16}}>
-      <thead><tr>{["الاسم","اللعبة","النتيجة","الوقت"].map(h=><th key={h} style={{padding:14,background:"#ccfbf1",color:"#0f766e",fontSize:18}}>{h}</th>)}</tr></thead>
+      <thead><tr>{[t("dash.colName"),t("dash.colGame"),t("dash.colScore"),t("dash.colTime")].map(h=><th key={h} style={{padding:14,background:"#ccfbf1",color:"#0f766e",fontSize:18}}>{h}</th>)}</tr></thead>
       <tbody>{results.map(r=>{
         const hasAnswers=Array.isArray(r.answers)&&r.answers.length>0;
         const open=openId===r.id;
@@ -93,20 +96,20 @@ export default function Dashboard(){
         <tr onClick={()=>hasAnswers&&setOpenId(open?"":r.id)}
           style={{borderTop:"1px solid #f0d9a8",textAlign:"center",cursor:hasAnswers?"pointer":"default",background:open?"#ecfdf5":"transparent"}}>
           <td style={{padding:12,fontWeight:900}}>{r.student_name}</td>
-          <td style={{padding:12}}>{gameTitle(r.game_slug)}{hasAnswers?(open?" 🔼":" 🔽 اضغطي للتصحيح"):""}</td>
-          <td style={{padding:12}}>{r.score} من {r.total} ⭐</td>
-          <td style={{padding:12}}>{new Date(r.created_at).toLocaleString("ar",{dateStyle:"medium",timeStyle:"short"})}</td>
+          <td style={{padding:12}}>{gameTitle(r.game_slug,t)}{hasAnswers?(open?" 🔼":" 🔽 "+t("dash.tapCorrect")):""}</td>
+          <td style={{padding:12}}>{t("dash.scoreOf",{score:r.score,total:r.total})}</td>
+          <td style={{padding:12}}>{new Date(r.created_at).toLocaleString(LOCALES[lang],{dateStyle:"medium",timeStyle:"short"})}</td>
         </tr>
         {open&&hasAnswers&&<tr key={r.id+"-a"} style={{background:"#fffdf7"}}>
           <td colSpan={4} style={{padding:"8px 18px 18px"}}>
-            <p style={{fontWeight:900,color:"#0f766e"}}>إجابات {r.student_name} — صححيها وأعطيه علامته ✍️</p>
+            <p style={{fontWeight:900,color:"#0f766e"}}>{t("dash.answersOf",{name:r.student_name})}</p>
             {r.answers!.map((a,i)=>{
               const written=a.type==="written";
               const ok=!written&&a.given!==""&&a.given===a.correct;
               return <div key={i} style={{borderTop:"1px dashed #f0d9a8",padding:"10px 0",lineHeight:1.9}}>
                 <div style={{fontWeight:700}}>{written?"✍️":ok?"✅":"❌"} {i+1}. {a.q}</div>
-                <div>إجابة الطالب: <b>{a.given||"— ما جاوب —"}</b></div>
-                <div style={{color:"#6b5b3e"}}>{written?"الإجابة النموذجية":"الإجابة الصحيحة"}: {a.correct}</div>
+                <div>{t("dash.studentAnswer")} <b>{a.given||t("dash.noAnswer")}</b></div>
+                <div style={{color:"#6b5b3e"}}>{written?t("dash.modelAnswer"):t("dash.correctAnswer")}: {a.correct}</div>
               </div>;})}
           </td>
         </tr>}
