@@ -1,11 +1,14 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {useLang} from "./LanguageProvider";
+import {usePathname} from "next/navigation";
 
 type InstallPromptEvent=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:string}>};
 
 export default function InstallButton(){
   const {t}=useLang();
+  const path=usePathname();
+  const inFlow=path==="/login"||path==="/privacy";
   const deferred=useRef<InstallPromptEvent|null>(null);
   const [ready,setReady]=useState(false);      // نافذة تثبيت Chrome جاهزة
   const [installed,setInstalled]=useState(true); // مخفي حتى نتأكد أنه غير مثبّت
@@ -49,8 +52,11 @@ export default function InstallButton(){
     try{sessionStorage.setItem("baraem-install-dismissed","1");}catch{}
   }
 
-  return <div style={{position:"fixed",bottom:"calc(14px + env(safe-area-inset-bottom))",insetInlineStart:0,insetInlineEnd:0,
-      display:"flex",flexDirection:"column",alignItems:"center",gap:8,zIndex:50,padding:"0 14px",pointerEvents:"none"}}>
+  return <div>{!inFlow&&<div aria-hidden style={{height:"calc(84px + env(safe-area-inset-bottom))"}}/>}
+  <div style={inFlow
+    ?{display:"flex",flexDirection:"column",alignItems:"center",gap:8,padding:"4px 14px calc(20px + env(safe-area-inset-bottom))"}
+    :{position:"fixed",bottom:"calc(12px + env(safe-area-inset-bottom))",insetInlineEnd:12,
+      display:"flex",flexDirection:"column",alignItems:"flex-end",gap:8,zIndex:50,pointerEvents:"none"}}>
     {showHelp&&<div role="note" style={{pointerEvents:"auto",background:"#fff",border:"2px solid #14b8a6",borderRadius:16,
         padding:"12px 16px",maxWidth:420,textAlign:"center",fontSize:16,lineHeight:1.8,boxShadow:"0 10px 28px #00000022"}}>
       {ios
@@ -60,13 +66,13 @@ export default function InstallButton(){
     <div style={{pointerEvents:"auto",display:"flex",alignItems:"center",gap:6}}>
       <button type="button" onClick={install}
         style={{background:"#0f766e",color:"#fff",border:0,cursor:"pointer",fontFamily:"inherit",
-          fontSize:18,fontWeight:900,padding:"12px 26px",minHeight:48,borderRadius:999,
+          fontSize:15,fontWeight:900,padding:"10px 18px",minHeight:44,borderRadius:999,
           boxShadow:"0 10px 24px #0f766e55"}}>
         {t("install.btn")}{ready?"":""}
       </button>
       <button type="button" onClick={dismiss} aria-label={t("install.hide")}
         style={{background:"#fff",color:"#5f4f33",border:"2px solid #ecd9ac",cursor:"pointer",fontFamily:"inherit",
-          width:40,height:40,borderRadius:999,fontSize:16,lineHeight:1}}>✕</button>
+          width:36,height:36,borderRadius:999,fontSize:16,lineHeight:1}}>✕</button>
     </div>
-  </div>;
+  </div></div>;
 }
