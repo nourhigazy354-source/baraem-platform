@@ -3,24 +3,28 @@ import { useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import type { Q } from "@/lib/games/data";
 import { sound } from "@/lib/games/sound";
+import type { AnswerEntry } from "@/lib/games/save-result";
 
 // اختبار اختيار من متعدد (آداب الشرب / جزء عمّ) — نفس السلوك السابق مع صوت.
-export default function Quiz({ qs, onFinish }: { qs: Q[]; onFinish: (s: number) => void }) {
+export default function Quiz({ qs, onFinish }: { qs: Q[]; onFinish: (s: number, answers: AnswerEntry[]) => void }) {
   const { t } = useLang();
   const [i, setI] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
+  const [answers, setAnswers] = useState<AnswerEntry[]>([]);
   const q = qs[i];
   function pick(c: number) {
     if (picked !== null) return;
     setPicked(c);
     const ns = score + (c === q.answer ? 1 : 0);
     setScore(ns);
+    const nextAnswers = [...answers, { q: q.q, given: q.choices[c], correct: q.choices[q.answer], type: "mcq" }];
+    setAnswers(nextAnswers);
     if (c === q.answer) sound.success();
     else sound.tryAgain();
     setTimeout(() => {
       setPicked(null);
-      if (i + 1 >= qs.length) onFinish(ns);
+      if (i + 1 >= qs.length) onFinish(ns, nextAnswers);
       else setI(i + 1);
     }, 1100);
   }

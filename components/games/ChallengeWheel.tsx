@@ -3,14 +3,17 @@ import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import { rotationForIndex } from "@/lib/games/wheel-math";
 import { sound } from "@/lib/games/sound";
+import type { AnswerEntry } from "@/lib/games/save-result";
 
 // عجلة التحدي القرآنية — نفس السلوك السابق مع صوت دوران ونجاح.
-export default function ChallengeWheel({ items, onFinish }: { items: string[]; onFinish: (s: number) => void }) {
+export default function ChallengeWheel({ items, onFinish }: { items: string[]; onFinish: (s: number, answers: AnswerEntry[]) => void }) {
   const { t } = useLang();
   const [rot, setRot] = useState(0);
   const [current, setCurrent] = useState<string | null>(null);
   const [doneCount, setDoneCount] = useState(0);
   const [spinning, setSpinning] = useState(false);
+  const [doneList, setDoneList] = useState<string[]>([]);
+  const toAnswers = (list: string[]): AnswerEntry[] => list.map((x) => ({ q: x, given: "⭐", correct: "", type: "challenge" }));
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const colors = ["#fde68a", "#99f6e4", "#fbcfe8", "#bfdbfe", "#ddd6fe", "#fed7aa"];
   const seg = 360 / items.length;
@@ -69,21 +72,23 @@ export default function ChallengeWheel({ items, onFinish }: { items: string[]; o
             onClick={() => {
               sound.success();
               const n = doneCount + 1;
+              const nextDone = [...doneList, current];
+              setDoneList(nextDone);
               setDoneCount(n);
               setCurrent(null);
-              if (n >= items.length) onFinish(n);
+              if (n >= items.length) onFinish(n, toAnswers(nextDone));
             }}
           >
             {t("play.challengeDone")}
           </button>{" "}
-          <button className="btn" style={{ border: 0, cursor: "pointer", fontSize: 20, fontFamily: "inherit", background: "#d97706" }} onClick={() => onFinish(doneCount)}>
+          <button className="btn" style={{ border: 0, cursor: "pointer", fontSize: 20, fontFamily: "inherit", background: "#d97706" }} onClick={() => onFinish(doneCount, toAnswers(doneList))}>
             {t("play.finishGame")}
           </button>
         </div>
       )}
       {!current && doneCount > 0 && (
         <p>
-          <button className="btn" style={{ border: 0, cursor: "pointer", fontFamily: "inherit", background: "#d97706" }} onClick={() => onFinish(doneCount)}>
+          <button className="btn" style={{ border: 0, cursor: "pointer", fontFamily: "inherit", background: "#d97706" }} onClick={() => onFinish(doneCount, toAnswers(doneList))}>
             {t("play.finishGame")}
           </button>
         </p>
