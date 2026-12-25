@@ -13,6 +13,8 @@ const SECTION_KEYS: Record<string, string> = {
   balloons: "dash.secBalloons",
   adab: "dash.secAdab",
   party: "party.resultTitle",
+  reminder: "reminders.resultTitle",
+  friday: "friday.resultTitle",
 };
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
@@ -120,6 +122,8 @@ export default function ResultDetail({
   }
 
   function answerLine(a: AnswerEntry): string {
+    if (a.type === "friday") return `${a.given === a.correct ? "✅" : "⭐"} ${a.q} — ${a.given}`;
+    if (a.type === "reminder") return `✅ ${a.q} — ${a.given}`;
     if (a.type === "party") return `🎉 ${a.q} — ${a.given}`;
     if (a.type === "challenge") return `⭐ ${a.q}`;
     if (a.type === "balloon") return a.given;
