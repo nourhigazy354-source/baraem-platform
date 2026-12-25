@@ -1,5 +1,5 @@
 "use client";
-import {Suspense,useState} from "react";
+import {Suspense,useRef,useState} from "react";
 import {useParams,useSearchParams} from "next/navigation";
 import {useLang} from "@/components/LanguageProvider";
 
@@ -64,6 +64,8 @@ function ExamPage(){
   const [picked,setPicked]=useState<Record<number,number>>({});
   const [written,setWritten]=useState<Record<number,string>>({});
   const [state,setState]=useState<"open"|"sending"|"done"|"error">("open");
+  const [warned,setWarned]=useState(false); // تنبيه داخل الصفحة (confirm قد لا يظهر داخل واتساب)
+  const qRefs=useRef<(HTMLElement|null)[]>([]);
 
   if(!exam)return <main className="wrap" style={{textAlign:"center"}}>
     <div style={{fontSize:64}}>🌿</div><h1>{t("exam.notFound")}</h1>
@@ -71,11 +73,15 @@ function ExamPage(){
 
   const answered=(i:number)=>exam.qs[i].choices?picked[i]!==undefined:(written[i]||"").trim()!=="";
 
-  async function submit(){
+  async function submit(force=false){
     const student=name.trim();
-    if(!student){alert(t("exam.alertName"));return;}
-    const missing=exam.qs.filter((_,i)=>!answered(i)).length;
-    if(missing>0&&!window.confirm(t("exam.confirmMissing",{n:missing})))return;
+    if(!student){setWarned(true);window.scrollTo({top:0,behavior:"smooth"});return;}
+    const missingIdx=exam.qs.map((_,i)=>i).filter(i=>!answered(i));
+    if(missingIdx.length>0&&!force){
+      setWarned(true);
+      qRefs.current[missingIdx[0]]?.scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
     setState("sending");
     let score=0;
     const answers=exam.qs.map((q,i)=>{
@@ -120,8 +126,11 @@ function ExamPage(){
     </div>
 
     <fieldset disabled={locked} style={{border:0,margin:0,padding:0}}>
-    {exam.qs.map((q,i)=><section key={i} className="card" style={{marginTop:18}}>
-      <h3 style={{fontSize:21,lineHeight:1.8,margin:"4px 0 12px"}}>{t("exam.questionN",{i:i+1})} <span dir="rtl" lang="ar">{q.q}</span></h3>
+    {exam.qs.map((q,i)=><section key={i} ref={el=>{qRefs.current[i]=el;}} className="card"
+      style={{marginTop:18,...(warned&&!answered(i)?{border:"3px solid #dc2626",background:"#fef2f2"}:{})}}>
+      <h3 style={{fontSize:21,lineHeight:1.8,margin:"4px 0 12px"}}>{t("exam.questionN",{i:i+1})} <span dir="rtl" lang="ar">{q.q}</span>
+        {warned&&!answered(i)&&<span style={{display:"inline-block",marginInlineStart:10,background:"#dc2626",color:"#fff",
+          fontSize:15,fontWeight:900,padding:"3px 12px",borderRadius:999,verticalAlign:"middle"}}>{t("exam.missingBadge")}</span>}</h3>
       {q.choices
         ?<div style={{display:"grid",gap:10}}>{q.choices.map((c,j)=>
           <label key={j} style={{display:"flex",gap:10,alignItems:"center",fontSize:19,padding:"12px 14px",borderRadius:14,cursor:"pointer",
@@ -137,8 +146,20 @@ function ExamPage(){
 
     {state==="error"&&<p className="note" style={{marginTop:20,textAlign:"center",fontSize:18}}>
       {t("exam.error")}</p>}
+    {warned&&(!name.trim()||exam.qs.some((_,i)=>!answered(i)))&&<div role="alert" className="note"
+      style={{marginTop:24,textAlign:"center",fontSize:20,fontWeight:800,border:"3px solid #dc2626",background:"#fef2f2",color:"#7f1d1d"}}>
+      {!name.trim()?t("exam.alertName"):t("exam.confirmMissing",{n:exam.qs.filter((_,i)=>!answered(i)).length})}
+      {name.trim()&&<div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap",marginTop:14}}>
+        <button type="button" className="btn" style={{border:0,cursor:"pointer",fontFamily:"inherit",fontSize:19,padding:"12px 26px"}}
+          onClick={()=>{const i=exam.qs.findIndex((_,j)=>!answered(j));qRefs.current[i]?.scrollIntoView({behavior:"smooth",block:"center"});}}>
+          {t("exam.keepAnswering")}</button>
+        <button type="button" disabled={locked} onClick={()=>submit(true)}
+          style={{border:"2px solid #dc2626",background:"#fff",color:"#b91c1c",cursor:"pointer",fontFamily:"inherit",
+            fontSize:19,fontWeight:900,padding:"12px 26px",borderRadius:999}}>{t("exam.sendAnyway")}</button>
+      </div>}
+    </div>}
     <div style={{textAlign:"center",margin:"34px 0 50px"}}>
-      <button onClick={submit} disabled={locked} className="btn"
+      <button onClick={()=>submit()} disabled={locked} className="btn"
         style={{border:0,cursor:locked?"wait":"pointer",fontFamily:"inherit",fontSize:26,padding:"16px 54px",opacity:locked?.6:1}}>
         {locked?t("exam.sending"):t("exam.finished")}
       </button>
