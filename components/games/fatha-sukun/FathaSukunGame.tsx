@@ -120,21 +120,42 @@ export default function FathaSukunGame({
     }, 1100);
   }
 
-  // اسمعي ثم دورك: القارئ يقرأ، ثم عدّاد بصري وهي تردد، ثم زر أعدتُ
+  function finishLevel() {
+    const next = doneLevels.map((d, i) => (i === level ? true : d));
+    setDoneLevels(next);
+    sound.fanfare();
+    setScreen(next.every(Boolean) ? "cert" : "map");
+  }
+
+  // مستويات حرة (بطاقات/بالونات): الضغطة = صوت + نجمة مباشرة، بلا زر أعدتُ
+  function awardFree(q: string, given: string, doneCount: number) {
+    setStars((s) => s + 1);
+    setAnswers((a) => [...a, { q, given, correct: given, type: "fatha", section: "fatha" }]);
+    setPraise(PRAISE[Math.floor(Math.random() * PRAISE.length)]);
+    sound.success();
+    if (doneCount >= lvl.words.length) setTimeout(finishLevel, 1400);
+  }
+
+  // اسمعي ورددي معي: القارئ يقرأ، هي تردد، والنجمة والانتقال تلقائياً بلا زر أعدتُ
   function listenThenRepeat() {
-    const ok = speak(word, () => {
-      setPhase("repeat");
-      setCount(3);
+    if (phase !== "listen") return;
+    setPhase("repeat");
+    setCount(3);
+    const startCount = () => {
       if (timer.current) clearInterval(timer.current);
+      let c = 3;
       timer.current = setInterval(() => {
-        setCount((c) => {
-          if (c <= 1) { if (timer.current) clearInterval(timer.current); return 0; }
-          return c - 1;
-        });
-      }, 900);
-    });
+        c -= 1;
+        setCount(Math.max(c, 0));
+        if (c <= 0) {
+          if (timer.current) clearInterval(timer.current);
+          award(`${t("fatha.level." + lvl.id)}: ${word}`, word);
+        }
+      }, 850);
+    };
+    const ok = speak(word, startCount);
     setVoiceOk(ok);
-    if (!ok) setPhase("repeat");
+    if (!ok) startCount();
   }
 
   function hearWord(w: string) {
@@ -256,17 +277,11 @@ export default function FathaSukunGame({
       ) : lvl.id === "repeat" || lvl.id === "golden" ? (
         <>
           <p style={{ fontSize: 22 }}>{phase === "listen" ? t("fatha.listenHint") : t("fatha.yourTurn")}</p>
-          <div style={wordCard(color)}>{word}</div>
+          <button onClick={listenThenRepeat} style={{ ...wordCard(color), width: "100%", cursor: "pointer", fontFamily: "inherit" }}>{word} 🔊</button>
           {phase === "listen" ? (
             <p><button className="btn" style={{ ...bigBtn, background: color }} onClick={listenThenRepeat}>{t("fatha.listen")}</button></p>
           ) : (
-            <>
-              <div style={{ fontSize: 54, minHeight: 70 }}>{count > 0 ? "🎤 " + "⏳".repeat(count) : "🎤 ⭐"}</div>
-              <p style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-                <button className="btn" style={{ ...bigBtn, background: "#9ca3af" }} onClick={listenThenRepeat}>{t("fatha.listenAgain")}</button>
-                <button className="btn" style={{ ...bigBtn, background: "#16a34a" }} onClick={() => award(`${t("fatha.level." + lvl.id)}: ${word}`, t("fatha.repeated"))}>{t("fatha.iRepeated")}</button>
-              </p>
-            </>
+            <div style={{ fontSize: 54, minHeight: 70 }}>{count > 0 ? "🎤 " + "⏳".repeat(count) : "🎤 ⭐"}</div>
           )}
         </>
       ) : lvl.id === "cards" ? (
@@ -277,7 +292,7 @@ export default function FathaSukunGame({
               <button
                 key={w}
                 disabled={used.includes(w)}
-                onClick={() => { hearWord(w); setPicked(w); sound.pop(); }}
+                onClick={() => { hearWord(w); setPicked(w); sound.pop(); const nu = [...used, w]; setUsed(nu); awardFree(`${t("fatha.level.cards")}: ${w}`, w, nu.length); }}
                 style={{
                   border: `5px solid ${COLORS[i % COLORS.length]}`, borderRadius: 22, background: used.includes(w) ? "#dcfce7" : picked === w ? "#fef3c7" : "#fff", opacity: used.includes(w) ? 0.65 : 1,
                   fontSize: 40, fontWeight: 900, padding: "20px 6px", cursor: "pointer", fontFamily: "inherit", direction: "rtl",
@@ -288,15 +303,8 @@ export default function FathaSukunGame({
               </button>
             ))}
           </div>
-          {picked && (
-            <p style={{ fontSize: 22 }}>
-              {t("fatha.yourTurn")}{" "}
-              <button className="btn" style={{ ...bigBtn, background: "#16a34a" }} onClick={() => { const w = picked; setPicked(""); setUsed([...used, w]); award(`${t("fatha.level.cards")}: ${w}`, t("fatha.repeated")); }}>
-                {t("fatha.iRepeated")}
-              </button>
-            </p>
-          )}
-          <p style={{ fontSize: 17, color: "#6b7280" }}>{idx} / {lvl.words.length} ⭐</p>
+          {picked && <p style={{ fontSize: 24, fontWeight: 900 }}>{t("fatha.yourTurn")} {praise}</p>}
+          <p style={{ fontSize: 17, color: "#6b7280" }}>{used.length} / {lvl.words.length} ⭐</p>
         </>
       ) : lvl.id === "choose" ? (
         <>
@@ -358,8 +366,10 @@ export default function FathaSukunGame({
                 onClick={() => {
                   sound.balloonPop();
                   hearWord(w);
-                  setPopped(popped.map((p, j) => (j === i ? true : p)));
+                  const np = popped.map((p, j) => (j === i ? true : p));
+                  setPopped(np);
                   setPicked(w);
+                  awardFree(`${t("fatha.level.balloons")}: ${w}`, w, np.filter(Boolean).length);
                 }}
                 style={{
                   border: 0, cursor: popped[i] ? "default" : "pointer", fontFamily: "inherit",
@@ -373,14 +383,7 @@ export default function FathaSukunGame({
               </button>
             ))}
           </div>
-          {picked && (
-            <p style={{ fontSize: 22 }}>
-              {t("fatha.yourTurn")}{" "}
-              <button className="btn" style={{ ...bigBtn, background: "#16a34a" }} onClick={() => { const w = picked; setPicked(""); award(`${t("fatha.level.balloons")}: ${w}`, t("fatha.repeated")); }}>
-                {t("fatha.iRepeated")}
-              </button>
-            </p>
-          )}
+          {picked && <p style={{ fontSize: 24, fontWeight: 900 }}>{t("fatha.yourTurn")} {praise}</p>}
         </>
       )}
     </div>
