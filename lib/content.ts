@@ -1,10 +1,10 @@
 export type Item={id:string;title:string;desc:string;href:string;emoji:string;tag?:string};
 export const games:Item[]=[
- {id:"taaruf-girls",title:"لعبة التعارف — إناث",desc:"عجلة تعارف وبطاقة طالبة مع إضافة الصورة واسم الحلقة",href:"/play/taaruf-girls",emoji:"🌸",tag:"new"},
- {id:"taaruf-boys",title:"لعبة التعارف — ذكور",desc:"نفس اللعبة بتصميم أولاد وصياغة مذكرة",href:"/play/taaruf-boys",emoji:"🧢",tag:"new"},
+ {id:"taaruf-girls",title:"لعبة التعارف — إناث",desc:"عجلة تعارف ١٤ سؤالًا، هذا أم هذا؟، بالونات مفاجآت وبطاقة طالبة بالصورة",href:"/play/taaruf-girls",emoji:"🌸",tag:"new"},
+ {id:"taaruf-boys",title:"لعبة التعارف — ذكور",desc:"عجلة تعارف ١٤ سؤالًا، هذا أم هذا؟، بالونات مفاجآت وبطاقة طالب بالصورة",href:"/play/taaruf-boys",emoji:"🧢",tag:"new"},
  {id:"challenge-wheel",title:"عجلة التحدي القرآنية",desc:"١٢ تحديًا ممتعًا لأعمار ٤–٧",href:"/play/challenge-wheel",emoji:"🎡"},
  {id:"juz-amma",title:"خريطة كنز جزء عمّ",desc:"أسئلة أكمل الآية من سور جزء عمّ",href:"/play/juz-amma",emoji:"🗺️"},
- {id:"adab-shurb",title:"لعبة آداب الشرب",desc:"تذكير بالدرس وأسئلة ممتعة",href:"/play/adab-shurb",emoji:"💧"},
+ {id:"adab-shurb",title:"لعبة آداب الشرب",desc:"أسئلة ممتعة عن آداب الشرب",href:"/play/adab-shurb",emoji:"💧"},
 ];
 export const questions:Item[]=[
  {id:"q-juz-amma",title:"امتحان جزء عمّ",desc:"١٠ أسئلة: أكمل الآية واختر السورة، برابط خاص باسم الطالب",href:"/exam/juz-amma",emoji:"📖",tag:"exam"},
@@ -18,8 +18,8 @@ export const examLinks:{slug:string;title:string}[]=[
  {slug:"letters",title:"امتحان الحروف والقراءة"},
 ];
 export const cards:Item[]=[
- {id:"card-taaruf-girls",title:"بطاقة تعارف — إناث",desc:"ترحيب بالطالبات الجدد مع بطاقة للتحميل",href:"/play/taaruf-girls",emoji:"💐"},
- {id:"card-taaruf-boys",title:"بطاقة تعارف — ذكور",desc:"ترحيب بالطلاب الجدد مع بطاقة للتحميل",href:"/play/taaruf-boys",emoji:"👑"},
+ {id:"card-taaruf-girls",title:"بطاقة تعارف — إناث",desc:"لعبة تعارف كاملة تنتهي ببطاقة طالبة للتحميل",href:"/play/taaruf-girls",emoji:"💐"},
+ {id:"card-taaruf-boys",title:"بطاقة تعارف — ذكور",desc:"لعبة تعارف كاملة تنتهي ببطاقة طالب للتحميل",href:"/play/taaruf-boys",emoji:"👑"},
  {id:"card-results",title:"نتائج الطلاب",desc:"شوفي نتائج ألعاب طلابك في لوحة المعلمة",href:"/dashboard",emoji:"📜"},
 ];
 export const parties:Item[]=[
