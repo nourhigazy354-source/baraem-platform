@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
-import { FATHA_LEVELS, FATHA_TOTAL, letterClusters } from "@/lib/games/fatha-sukun";
+import { FATHA_AUDIO, FATHA_LEVELS, FATHA_TOTAL, letterClusters } from "@/lib/games/fatha-sukun";
 import type { AnswerEntry } from "@/lib/games/save-result";
 import { sound } from "@/lib/games/sound";
 
@@ -9,8 +9,24 @@ const COLORS = ["#f59e0b", "#ec4899", "#14b8a6", "#8b5cf6", "#ef4444", "#3b82f6"
 const LEVEL_EMOJI = ["👂", "🃏", "🎧", "🎯", "🎈", "👑"];
 const PRAISE = ["أَحْسَنْتِ! ⭐", "بَطَلَة! 🌸", "رَائِع! 🎉", "مُمْتَاز! 👑"];
 
-// قارئ عربي واضح وبطيء بصوت الجهاز
+// قارئة عربية واضحة وبطيئة: ملف صوت حقيقي لكل كلمة، وصوت الجهاز احتياطي فقط
+let currentAudio: HTMLAudioElement | null = null;
 function speak(text: string, onEnd?: () => void) {
+  const src = FATHA_AUDIO[text];
+  if (src) {
+    try {
+      currentAudio?.pause();
+      const a = new Audio(src);
+      currentAudio = a;
+      a.onended = () => onEnd?.();
+      a.onerror = () => speakFallback(text, onEnd);
+      void a.play().catch(() => speakFallback(text, onEnd));
+      return true;
+    } catch { /* fall through */ }
+  }
+  return speakFallback(text, onEnd);
+}
+function speakFallback(text: string, onEnd?: () => void) {
   try {
     const synth = window.speechSynthesis;
     if (!synth) { onEnd?.(); return false; }
