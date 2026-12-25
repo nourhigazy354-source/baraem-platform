@@ -3,8 +3,8 @@ export const games:Item[]=[
  {id:"taaruf-girls",title:"لعبة التعارف — إناث",desc:"عجلة تعارف ١٤ سؤالًا، هذا أم هذا؟، بالونات مفاجآت وبطاقة طالبة بالصورة",href:"/play/taaruf-girls",emoji:"🌸",tag:"new"},
  {id:"taaruf-boys",title:"لعبة التعارف — ذكور",desc:"عجلة تعارف ١٤ سؤالًا، هذا أم هذا؟، بالونات مفاجآت وبطاقة طالب بالصورة",href:"/play/taaruf-boys",emoji:"🧢",tag:"new"},
  {id:"challenge-wheel",title:"عجلة التحدي القرآنية",desc:"١٢ تحديًا ممتعًا لأعمار ٤–٧",href:"/play/challenge-wheel",emoji:"🎡"},
- {id:"juz-amma",title:"خريطة كنز جزء عمّ",desc:"أسئلة أكمل الآية من سور جزء عمّ",href:"/play/juz-amma",emoji:"🗺️"},
- {id:"adab-shurb",title:"لعبة آداب الشرب",desc:"أسئلة ممتعة عن آداب الشرب",href:"/play/adab-shurb",emoji:"💧"},
+ {id:"juz-amma",title:"خريطة كنز جزء عمّ",desc:"٣٧ محطة سورة من الناس إلى النبأ، تقدم محفوظ وشهادة عند الكنز",href:"/play/juz-amma",emoji:"🗺️"},
+ {id:"adab-shurb",title:"لعبة آداب الشرب",desc:"تذكير بالدرس و٩ أنشطة متنوعة: ترتيب ومطابقة وصح/خطأ ونشاط حركي",href:"/play/adab-shurb",emoji:"💧"},
 ];
 export const questions:Item[]=[
  {id:"q-juz-amma",title:"امتحان جزء عمّ",desc:"١٠ أسئلة: أكمل الآية واختر السورة، برابط خاص باسم الطالب",href:"/exam/juz-amma",emoji:"📖",tag:"exam"},
@@ -24,7 +24,7 @@ export const cards:Item[]=[
 ];
 export const parties:Item[]=[
  {id:"party-challenge",title:"مسابقات الحفلات",desc:"عجلة التحدي القرآنية جاهزة للعرض",href:"/play/challenge-wheel",emoji:"🎉"},
- {id:"party-juz",title:"أسئلة جزء عمّ للحفلات",desc:"أكمل الآية واختر السورة",href:"/play/juz-amma",emoji:"🤲"},
+ {id:"party-juz",title:"خريطة كنز جزء عمّ للحفلات",desc:"خريطة ٣٧ محطة سورة حتى الكنز والشهادة",href:"/play/juz-amma",emoji:"🤲"},
 ];
 export const gameLinks:{slug:string;title:string}[]=[
  {slug:"taaruf-girls",title:"لعبة التعارف — إناث"},
