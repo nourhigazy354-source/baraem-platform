@@ -5,12 +5,20 @@ const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const QUEUE_KEY = "baraem-pending-results";
 
+export type AnswerEntry = {
+  q: string;
+  given: string;
+  correct: string;
+  type?: string;
+  section?: string;
+};
 export type ResultRow = {
   student_name: string;
   game_slug: string;
   score: number;
   total: number;
   teacher_email?: string;
+  answers?: AnswerEntry[];
 };
 export type SaveOutcome = "saved" | "queued";
 
@@ -66,10 +74,12 @@ export async function saveResult(
   game_slug: string,
   score: number,
   total: number,
-  teacher_email: string
+  teacher_email: string,
+  answers?: AnswerEntry[]
 ): Promise<SaveOutcome> {
   const row: ResultRow = { student_name, game_slug, score, total };
   if (teacher_email) row.teacher_email = teacher_email;
+  if (answers && answers.length) row.answers = answers;
   if (await postWithRetry(row)) return "saved";
   // لا نحذف teacher_email ولا نعيد الإرسال بدونه: النتيجة تبقى باسم معلمتها
   // في قائمة الانتظار حتى ينجح الإرسال كما هو.
