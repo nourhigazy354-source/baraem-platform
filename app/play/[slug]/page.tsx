@@ -3,10 +3,14 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useLang } from "@/components/LanguageProvider";
 import GameShell from "@/components/games/GameShell";
-import Quiz from "@/components/games/Quiz";
+import AdabShurbGame from "@/components/games/adab-shurb/AdabShurbGame";
+import { ADAB_TOTAL } from "@/lib/games/adab-shurb";
 import ChallengeWheel from "@/components/games/ChallengeWheel";
 import TaarufGame from "@/components/games/taaruf/TaarufGame";
-import { CHALLENGES, GAME_SLUGS, QUIZZES } from "@/lib/games/data";
+import TreasureMap from "@/components/games/juz-amma/TreasureMap";
+import { JUZ_TOTAL } from "@/lib/games/juz-amma";
+import { CHALLENGES, GAME_SLUGS } from "@/lib/games/data";
+import { fetchTeacherChallenges } from "@/lib/games/challenge-config";
 import { TAARUF_TOTAL } from "@/lib/games/taaruf";
 import { flushPendingResults, saveResult, type AnswerEntry, type SaveOutcome } from "@/lib/games/save-result";
 import { sound } from "@/lib/games/sound";
@@ -24,17 +28,30 @@ function PlayInner() {
   const [score, setScore] = useState(0);
   const [saved, setSaved] = useState<SaveOutcome | null>(null);
   const [burst, setBurst] = useState(0);
+  const [challenges, setChallenges] = useState<string[]>(CHALLENGES);
+  const [challengesReady, setChallengesReady] = useState(slug !== "challenge-wheel");
   const savedRef = useRef(false);
 
   const isTaaruf = slug === "taaruf-girls" || slug === "taaruf-boys";
   const female = isTaaruf ? slug === "taaruf-girls" : undefined;
-  const quiz = QUIZZES[slug];
-  const total = quiz ? quiz.qs.length : slug === "challenge-wheel" ? CHALLENGES.length : isTaaruf ? TAARUF_TOTAL : 0;
+  const total = slug === "adab-shurb" ? ADAB_TOTAL : slug === "challenge-wheel" ? challenges.length : isTaaruf ? TAARUF_TOTAL : slug === "juz-amma" ? JUZ_TOTAL : 0;
 
   // أي نتائج منتظرة من زيارة سابقة تُعاد محاولتها الآن
   useEffect(() => {
     void flushPendingResults();
   }, []);
+
+  // تحديات عجلة التحدي الخاصة بمعلمة الرابط (t=)، وإلا الافتراضية
+  useEffect(() => {
+    if (slug !== "challenge-wheel") return;
+    let cancelled = false;
+    fetchTeacherChallenges(teacher).then((items) => {
+      if (cancelled) return;
+      setChallenges(items);
+      setChallengesReady(true);
+    });
+    return () => { cancelled = true; };
+  }, [slug, teacher]);
 
   async function saveScore(finalScore: number, answers?: AnswerEntry[]) {
     setScore(finalScore);
@@ -84,8 +101,19 @@ function PlayInner() {
       }}
       onRetrySend={retrySend}
     >
-      {quiz && <Quiz qs={quiz.qs} onFinish={finish} />}
-      {slug === "challenge-wheel" && <ChallengeWheel items={CHALLENGES} onFinish={finish} />}
+      {slug === "adab-shurb" && <AdabShurbGame onFinish={finish} />}
+      {slug === "challenge-wheel" && (challengesReady ? <ChallengeWheel items={challenges} onFinish={finish} /> : <p className="sub" style={{ textAlign: "center" }}>{t("play.loading")}</p>)}
+      {slug === "juz-amma" && (
+        <TreasureMap
+          name={name}
+          onSaveScore={(s, _total, answers) => void saveScore(s, answers)}
+          onShowDone={() => {
+            setDone(true);
+            setBurst((b) => b + 1);
+          }}
+          onCelebrate={() => setBurst((b) => b + 1)}
+        />
+      )}
       {isTaaruf && (
         <TaarufGame
           female={!!female}
