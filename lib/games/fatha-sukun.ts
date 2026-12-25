@@ -24,6 +24,12 @@ export const FATHA_LEVELS = [
 
 export const FATHA_TOTAL = FATHA_LEVELS.reduce((s, l) => s + l.words.length, 0); // ٣٥ نجمة
 
+// ملفات صوت حقيقية لكل كلمة/جملة (قارئة عربية واضحة بطيئة) — لا اعتماد على صوت الجهاز
+const ALL_WORDS = [...FATHA_WORDS, ...FATHA_EXERCISE, ...FATHA_SENTENCES];
+export const FATHA_AUDIO: Record<string, string> = Object.fromEntries(
+  ALL_WORDS.map((w, i) => [w, `/audio/fatha-sukun/w${String(i + 1).padStart(2, "0")}.mp3`]),
+);
+
 /** تقسيم الكلمة إلى حروف بحركاتها (كل حرف مع تشكيله) لصيد السكون. */
 export function letterClusters(word: string): { text: string; sakin: boolean }[] {
   const clusters: { text: string; sakin: boolean }[] = [];
