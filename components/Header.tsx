@@ -6,7 +6,7 @@ import LogoutButton from "./LogoutButton";
 import LanguageSwitcher from "./LanguageSwitcher";
 import InstallButton from "./InstallButton";
 import {useLang} from "./LanguageProvider";
-import {TEACHER_KEY} from "@/lib/session";
+import {TEACHER_KEY,getSession} from "@/lib/session";
 
 const nav:[string,string,string][]=[
   ["nav.home","/","🏠"],["nav.dashboard","/dashboard","📊"],["nav.games","/games","🎮"],
@@ -19,9 +19,11 @@ export default function Header(){
   const path=usePathname();
   const [open,setOpen]=useState(false);
   const [teacher,setTeacher]=useState("");
+  // The ☰ menu (all sections + logout) exists only after sign-in.
+  const [authed,setAuthed]=useState(false);
   const rtl=lang==="ar";
 
-  useEffect(()=>{setOpen(false);},[path]);
+  useEffect(()=>{setOpen(false);setAuthed(Boolean(getSession()));},[path]);
   useEffect(()=>{
     try{setTeacher(String(JSON.parse(localStorage.getItem(TEACHER_KEY)||"{}").name||""));}catch{}
   },[]);
@@ -39,17 +41,17 @@ export default function Header(){
       <img src="/baraem-itkan-logo.png" alt="براعم إتقان" style={{height:52,width:"auto",objectFit:"contain",flexShrink:0}}/>
       <span style={{whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{t("brand")}<small>{t("brandSub")}</small></span>
     </Link>
-    <button type="button" aria-label={t("menu.open")} aria-expanded={open} aria-controls="site-menu"
+    {authed&&<button type="button" aria-label={t("menu.open")} aria-expanded={open} aria-controls="site-menu"
       onClick={()=>setOpen(true)}
       style={{marginLeft:"auto",flexShrink:0,width:48,height:48,borderRadius:14,cursor:"pointer",
         background:"#fef3c7",border:"2px solid var(--line)",color:"var(--teal)",fontSize:24,lineHeight:1,fontWeight:900}}>
       ☰
-    </button>
+    </button>}
   </header>
 
-    {open&&<div aria-hidden onClick={()=>setOpen(false)}
+    {authed&&open&&<div aria-hidden onClick={()=>setOpen(false)}
       style={{position:"fixed",inset:0,background:"#1e3a3766",zIndex:60}}/>}
-    <aside id="site-menu" role="dialog" aria-modal="true" aria-label={t("menu.title")} aria-hidden={!open}
+    {authed&&<aside id="site-menu" role="dialog" aria-modal="true" aria-label={t("menu.title")} aria-hidden={!open}
       dir={rtl?"rtl":"ltr"}
       style={{position:"fixed",top:0,bottom:0,right:0,zIndex:61,width:"min(320px,86vw)",
         background:"#fffdf7",borderLeft:"2px solid var(--line)",boxShadow:"-12px 0 32px #00000026",
@@ -81,6 +83,6 @@ export default function Header(){
         <InstallButton variant="menu"/>
         <LogoutButton/>
       </div>
-    </aside>
+    </aside>}
   </>;
 }
