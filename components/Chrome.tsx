@@ -24,6 +24,8 @@ export default function Chrome({children}:{children:React.ReactNode}){
   const standalone=path==="/login"||path==="/privacy"||studentPage;
   const body=standalone
     ? <>{children}{!studentPage&&<InstallButton/>}</>
-    : <AuthGuard><Header/>{children}<Footer/></AuthGuard>;
+    : path==="/"
+      ? <><Header/>{children}<Footer/></>
+      : <AuthGuard><Header/>{children}<Footer/></AuthGuard>;
   return <LanguageProvider>{body}</LanguageProvider>;
 }
