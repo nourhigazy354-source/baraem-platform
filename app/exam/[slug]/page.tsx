@@ -1,6 +1,7 @@
 "use client";
 import {Suspense,useState} from "react";
 import {useParams,useSearchParams} from "next/navigation";
+import {useLang} from "@/components/LanguageProvider";
 
 const SB_URL=process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SB_KEY=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -53,6 +54,7 @@ async function post(body:Record<string,unknown>):Promise<boolean>{
 }
 
 function ExamPage(){
+  const {t}=useLang();
   const slug=String(useParams().slug||"");
   const exam=EXAMS[slug];
   const search=useSearchParams();
@@ -64,16 +66,16 @@ function ExamPage(){
   const [state,setState]=useState<"open"|"sending"|"done"|"error">("open");
 
   if(!exam)return <main className="wrap" style={{textAlign:"center"}}>
-    <div style={{fontSize:64}}>🌿</div><h1>هذا الامتحان غير موجود</h1>
-    <p className="sub">اسأل معلمتك عن الرابط الصحيح 🌸</p></main>;
+    <div style={{fontSize:64}}>🌿</div><h1>{t("exam.notFound")}</h1>
+    <p className="sub">{t("exam.askTeacher")}</p></main>;
 
   const answered=(i:number)=>exam.qs[i].choices?picked[i]!==undefined:(written[i]||"").trim()!=="";
 
   async function submit(){
     const student=name.trim();
-    if(!student){alert("اكتب اسمك أولًا 🌸");return;}
+    if(!student){alert(t("exam.alertName"));return;}
     const missing=exam.qs.filter((_,i)=>!answered(i)).length;
-    if(missing>0&&!window.confirm(`لسا في ${missing} سؤال ما جاوبت عليه. متأكد إنك بدك تنهي الامتحان؟`))return;
+    if(missing>0&&!window.confirm(t("exam.confirmMissing",{n:missing})))return;
     setState("sending");
     let score=0;
     const answers=exam.qs.map((q,i)=>{
@@ -99,8 +101,8 @@ function ExamPage(){
 
   if(state==="done")return <main className="wrap" style={{textAlign:"center",paddingTop:70}}>
     <div style={{fontSize:80}}>🎉⭐🌸</div>
-    <h1 style={{color:"#0f766e"}}>أحسنت يا {name.trim()}!</h1>
-    <p className="sub" style={{fontSize:22}}>وصلت إجاباتك لمعلمتك 🌸<br/>هي رح تصححها وتعطيك علامتك. بارك الله فيك يا بطل!</p>
+    <h1 style={{color:"#0f766e"}}>{t("exam.doneTitle",{name:name.trim()})}</h1>
+    <p className="sub" style={{fontSize:22}}>{t("exam.doneText")}<br/>{t("exam.doneText2")}</p>
   </main>;
 
   const locked=state==="sending";
@@ -109,42 +111,43 @@ function ExamPage(){
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/baraem-itkan-logo.png" alt="براعم إتقان" style={{height:96,objectFit:"contain"}}/>
       <div style={{fontSize:52}}>{exam.emoji}</div>
-      <h1 style={{color:"#0f766e",margin:"6px 0"}}>{exam.title}</h1>
+      <h1 style={{color:"#0f766e",margin:"6px 0"}}>{t("exam."+slug)}</h1>
       {preset
-        ?<p style={{fontSize:24,fontWeight:900}}>امتحان الطالب/ة: {preset} 🌸</p>
-        :<p><input value={name} onChange={e=>setName(e.target.value)} placeholder="اكتب اسمك هنا"
+        ?<p style={{fontSize:24,fontWeight:900}}>{t("exam.ofStudent",{name:preset})}</p>
+        :<p><input value={name} onChange={e=>setName(e.target.value)} placeholder={t("exam.writeYourName")}
             style={{fontSize:20,padding:12,borderRadius:14,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center",width:"min(340px,90%)"}}/></p>}
-      <p className="sub">جاوب على كل الأسئلة بهدوء، وبعد ما تخلّص اضغط زر «انتهيت» تحت. بالتوفيق يا بطل ⭐</p>
+      <p className="sub">{t("exam.intro")}</p>
     </div>
 
     <fieldset disabled={locked} style={{border:0,margin:0,padding:0}}>
     {exam.qs.map((q,i)=><section key={i} className="card" style={{marginTop:18}}>
-      <h3 style={{fontSize:21,lineHeight:1.8,margin:"4px 0 12px"}}>السؤال {i+1}: {q.q}</h3>
+      <h3 style={{fontSize:21,lineHeight:1.8,margin:"4px 0 12px"}}>{t("exam.questionN",{i:i+1})} <span dir="rtl" lang="ar">{q.q}</span></h3>
       {q.choices
         ?<div style={{display:"grid",gap:10}}>{q.choices.map((c,j)=>
           <label key={j} style={{display:"flex",gap:10,alignItems:"center",fontSize:19,padding:"12px 14px",borderRadius:14,cursor:"pointer",
             border:`2px solid ${picked[i]===j?"#0f766e":"#f0d9a8"}`,background:picked[i]===j?"#ccfbf1":"#fffdf7"}}>
             <input type="radio" name={`q${i}`} checked={picked[i]===j} onChange={()=>setPicked({...picked,[i]:j})}
-              style={{width:22,height:22,accentColor:"#0f766e"}}/>{c}
+              style={{width:22,height:22,accentColor:"#0f766e"}}/><span dir="rtl" lang="ar">{c}</span>
           </label>)}</div>
         :<input value={written[i]||""} onChange={e=>setWritten({...written,[i]:e.target.value})}
-            placeholder="اكتب إجابتك هنا ✍️"
+            placeholder={t("exam.writeAnswer")}
             style={{width:"100%",fontSize:20,padding:14,borderRadius:14,border:"2px solid #14b8a6",fontFamily:"inherit"}}/>}
     </section>)}
     </fieldset>
 
     {state==="error"&&<p className="note" style={{marginTop:20,textAlign:"center",fontSize:18}}>
-      ما وصلت الإجابات، تأكد من الإنترنت واضغط «انتهيت» مرة ثانية 🌸</p>}
+      {t("exam.error")}</p>}
     <div style={{textAlign:"center",margin:"34px 0 50px"}}>
       <button onClick={submit} disabled={locked} className="btn"
         style={{border:0,cursor:locked?"wait":"pointer",fontFamily:"inherit",fontSize:26,padding:"16px 54px",opacity:locked?.6:1}}>
-        {locked?"جارٍ الإرسال…":"انتهيت ✅"}
+        {locked?t("exam.sending"):t("exam.finished")}
       </button>
     </div>
   </main>;
 }
 
+function Loading(){const {t}=useLang();return <main className="wrap" style={{textAlign:"center"}}><p className="sub">{t("exam.loading")}</p></main>;}
 export default function Page(){
-  return <Suspense fallback={<main className="wrap" style={{textAlign:"center"}}><p className="sub">جارٍ تحميل الامتحان… 🌿</p></main>}>
+  return <Suspense fallback={<Loading/>}>
     <ExamPage/></Suspense>;
 }
