@@ -24,6 +24,7 @@ function PlayInner() {
   const search = useSearchParams();
   const preset = (search.get("name") || "").trim();
   const teacher = (search.get("t") || "").trim().toLowerCase();
+  const teacherName = (search.get("tn") || "").trim().slice(0,60);
   const [name, setName] = useState(preset);
   const [started, setStarted] = useState(false);
   const [done, setDone] = useState(false);
@@ -84,7 +85,8 @@ function PlayInner() {
       </main>
     );
 
-  return (
+  return (<>
+    {teacherName&&<p className="sub" style={{textAlign:"center",fontSize:20,fontWeight:900,color:"#0f766e",margin:"14px 0 0"}}>{t("play.withTeacher",{name:teacherName})}</p>}
     <GameShell
       slug={slug}
       name={name}
@@ -130,7 +132,7 @@ function PlayInner() {
         />
       )}
     </GameShell>
-  );
+  </>);
 }
 
 function Loading() {
