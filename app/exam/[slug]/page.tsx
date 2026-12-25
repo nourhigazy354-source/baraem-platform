@@ -1,7 +1,8 @@
 "use client";
-import {Suspense,useRef,useState} from "react";
+import {Suspense,useEffect,useRef,useState} from "react";
 import {useParams,useSearchParams} from "next/navigation";
 import {useLang} from "@/components/LanguageProvider";
+import {decodePayload,fetchTeacherItem,type CustomExam} from "@/lib/teacher-items";
 
 const SB_URL=process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SB_KEY=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -56,8 +57,32 @@ async function post(body:Record<string,unknown>):Promise<boolean>{
 function ExamPage(){
   const {t}=useLang();
   const slug=String(useParams().slug||"");
-  const exam=EXAMS[slug];
   const search=useSearchParams();
+  // امتحان خاص من منشئ الأسئلة: ?id= من قاعدة البيانات أو ?d= مرمّز في الرابط
+  const [custom,setCustom]=useState<Exam|null>(null);
+  const [customState,setCustomState]=useState<"loading"|"ok"|"notfound">("loading");
+  useEffect(()=>{
+    if(slug!=="custom")return;
+    let cancelled=false;
+    (async()=>{
+      const encoded=search.get("d")||"";
+      const fromLink=encoded?decodePayload<CustomExam>(encoded):null;
+      if(fromLink?.qs?.length){
+        if(!cancelled){setCustom({title:fromLink.title,emoji:fromLink.emoji||"📝",qs:fromLink.qs});setCustomState("ok");}
+        return;
+      }
+      const item=search.get("id")?await fetchTeacherItem<CustomExam>(search.get("id")!):null;
+      if(cancelled)return;
+      if(item?.payload?.qs?.length){
+        setCustom({title:item.payload.title,emoji:item.payload.emoji||"📝",qs:item.payload.qs});
+        setCustomState("ok");
+      }else setCustomState("notfound");
+    })();
+    return ()=>{cancelled=true;};
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[slug]);
+  const foundExam=slug==="custom"?custom:EXAMS[slug];
+  const exam:Exam=foundExam??{title:"",emoji:"📝",qs:[]};
   const preset=(search.get("name")||"").trim();
   const teacher=(search.get("t")||"").trim().toLowerCase();
   const [name,setName]=useState(preset);
@@ -67,7 +92,8 @@ function ExamPage(){
   const [warned,setWarned]=useState(false); // تنبيه داخل الصفحة (confirm قد لا يظهر داخل واتساب)
   const qRefs=useRef<(HTMLElement|null)[]>([]);
 
-  if(!exam)return <main className="wrap" style={{textAlign:"center"}}>
+  if(slug==="custom"&&customState==="loading")return <main className="wrap" style={{textAlign:"center"}}><p className="sub">{t("exam.loading")}</p></main>;
+  if(!foundExam)return <main className="wrap" style={{textAlign:"center"}}>
     <div style={{fontSize:64}}>🌿</div><h1>{t("exam.notFound")}</h1>
     <p className="sub">{t("exam.askTeacher")}</p></main>;
 
@@ -94,7 +120,7 @@ function ExamPage(){
       return {q:q.q,given:(written[i]||"").trim(),correct:q.model||"",type:"written"};
     });
     const total=exam.qs.length;
-    const base={student_name:student,game_slug:"exam-"+slug,score,total};
+    const base={student_name:student,game_slug:slug==="custom"?"exam-custom"+(search.get("id")?"-"+search.get("id")!.slice(0,8):""):"exam-"+slug,score,total};
     const variants:Record<string,unknown>[]=[];
     if(teacher)variants.push({...base,answers,teacher_email:teacher});
     variants.push({...base,answers});
@@ -117,7 +143,7 @@ function ExamPage(){
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/baraem-itkan-logo.png" alt="براعم إتقان" style={{height:96,objectFit:"contain"}}/>
       <div style={{fontSize:52}}>{exam.emoji}</div>
-      <h1 style={{color:"#0f766e",margin:"6px 0"}}>{t("exam."+slug)}</h1>
+      <h1 dir="rtl" lang="ar" style={{color:"#0f766e",margin:"6px 0"}}>{slug==="custom"?exam.title:t("exam."+slug)}</h1>
       {preset
         ?<p style={{fontSize:24,fontWeight:900}}>{t("exam.ofStudent",{name:preset})}</p>
         :<p><input value={name} onChange={e=>setName(e.target.value)} placeholder={t("exam.writeYourName")}
