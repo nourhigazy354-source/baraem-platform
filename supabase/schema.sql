@@ -58,3 +58,15 @@ create policy "teacher read own results" on results for select to authenticated
 -- otherwise authenticated reads fail with 403 "permission denied".
 grant select on results to authenticated;
 grant insert on results to anon, authenticated;
+
+-- تصحيح المعلمة: العلامة النهائية وملاحظاتها تبقى محفوظة عند إعادة فتح النتيجة
+alter table results add column if not exists grade text;
+alter table results add column if not exists teacher_note text;
+alter table results add column if not exists corrected_at timestamptz;
+drop policy if exists "teacher update own results" on results;
+create policy "teacher update own results" on results for update to authenticated
+  using (teacher_email = (auth.jwt()->>'email')
+      or (teacher_email is null and (auth.jwt()->>'email') = 'nourhigazy354@gmail.com'))
+  with check (teacher_email = (auth.jwt()->>'email')
+      or (teacher_email is null and (auth.jwt()->>'email') = 'nourhigazy354@gmail.com'));
+grant update on results to authenticated;
