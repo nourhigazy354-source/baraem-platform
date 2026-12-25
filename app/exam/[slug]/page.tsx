@@ -107,7 +107,7 @@ function ExamPage(){
   return <main className="wrap" style={{maxWidth:760}}>
     <div style={{textAlign:"center"}}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/itkan-logo.png" alt="إتقان" style={{height:64,objectFit:"contain"}}/>
+      <img src="/baraem-itkan-logo.jpg" alt="براعم إتقان" style={{height:96,objectFit:"contain"}}/>
       <div style={{fontSize:52}}>{exam.emoji}</div>
       <h1 style={{color:"#0f766e",margin:"6px 0"}}>{exam.title}</h1>
       {preset
