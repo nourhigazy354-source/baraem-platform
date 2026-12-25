@@ -6,7 +6,7 @@ import LogoutButton from "./LogoutButton";
 import LanguageSwitcher from "./LanguageSwitcher";
 import InstallButton from "./InstallButton";
 import {useLang} from "./LanguageProvider";
-import {TEACHER_KEY,getSession} from "@/lib/session";
+import {getSession,getTeacher} from "@/lib/session";
 
 const nav:[string,string,string][]=[
   ["nav.home","/","🏠"],["nav.dashboard","/dashboard","📊"],["nav.games","/games","🎮"],
@@ -23,10 +23,7 @@ export default function Header(){
   const [authed,setAuthed]=useState(false);
   const rtl=lang==="ar";
 
-  useEffect(()=>{setOpen(false);setAuthed(Boolean(getSession()));},[path]);
-  useEffect(()=>{
-    try{setTeacher(String(JSON.parse(localStorage.getItem(TEACHER_KEY)||"{}").name||""));}catch{}
-  },[]);
+  useEffect(()=>{setOpen(false);setAuthed(Boolean(getSession()));setTeacher(getTeacher().name);},[path]);
   useEffect(()=>{
     if(!open)return;
     const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setOpen(false);};
