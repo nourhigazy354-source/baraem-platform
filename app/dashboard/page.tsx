@@ -5,6 +5,7 @@ import {getTeacher,getSession,refreshSession,clearSession} from "@/lib/session";
 import {useLang} from "@/components/LanguageProvider";
 import {LOCALES} from "@/lib/i18n";
 import ResultDetail from "@/components/ResultDetail";
+import ChallengeEditor from "@/components/ChallengeEditor";
 import {isExam,isTaaruf,type ResultRecord} from "@/lib/results";
 const SB_URL=process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SB_KEY=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -78,6 +79,7 @@ export default function Dashboard(){
         {" "}<a className="btn" style={{background:"#d97706"}} href={`/play/${g.slug}${q.toString()?`?${q}`:""}`} target="_blank" rel="noreferrer">{t("dash.preview")}</a>
       </div>;})}
     </div>
+    <ChallengeEditor/>
     <h2 style={{marginTop:40}}>{t("dash.examLinks")}</h2>
     <p className="sub">{t("dash.examSub")}</p>
     <div className="grid">{examLinks.map(e=>{
