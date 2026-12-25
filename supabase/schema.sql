@@ -54,3 +54,7 @@ drop policy if exists "teacher read own results" on results;
 create policy "teacher read own results" on results for select to authenticated
   using (teacher_email = (auth.jwt()->>'email')
       or (teacher_email is null and (auth.jwt()->>'email') = 'nourhigazy354@gmail.com'));
+-- RLS policy alone is not enough: PostgREST also needs table privileges,
+-- otherwise authenticated reads fail with 403 "permission denied".
+grant select on results to authenticated;
+grant insert on results to anon, authenticated;
