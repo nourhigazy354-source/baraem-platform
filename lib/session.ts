@@ -13,7 +13,9 @@ export function getSession():Session|null{
     const raw=localStorage.getItem(SESSION_KEY);if(!raw)return null;
     const s=JSON.parse(raw) as Session;
     if(!s.access_token)return null;
-    if(s.expires_at&&Date.now()/1000>s.expires_at){localStorage.removeItem(SESSION_KEY);return null;}
+    // Keep an expired session when it still has a refresh_token so the
+    // dashboard can renew it (GIS/magic-link access tokens last ~1h).
+    if(s.expires_at&&Date.now()/1000>s.expires_at&&!s.refresh_token){localStorage.removeItem(SESSION_KEY);return null;}
     if(!s.email)s.email=emailFromToken(s.access_token);
     return s;
   }catch{return null;}
@@ -22,6 +24,20 @@ export function saveSession(s:Session){
   const session={...s,email:(s.email||emailFromToken(s.access_token)).toLowerCase()};
   try{localStorage.setItem(SESSION_KEY,JSON.stringify(session));}catch{}
   return session;
+}
+export async function refreshSession(sbUrl:string,sbKey:string):Promise<Session|null>{
+  const s=getSession();if(!s?.refresh_token)return null;
+  try{
+    const r=await fetch(`${sbUrl}/auth/v1/token?grant_type=refresh_token`,{
+      method:"POST",headers:{apikey:sbKey,"Content-Type":"application/json"},
+      body:JSON.stringify({refresh_token:s.refresh_token})});
+    const data=await r.json().catch(()=>null);
+    if(!r.ok||!data?.access_token)return null;
+    return saveSession({access_token:data.access_token,
+      refresh_token:data.refresh_token||s.refresh_token,
+      expires_at:data.expires_at?Number(data.expires_at):(data.expires_in?Math.floor(Date.now()/1000)+Number(data.expires_in):undefined),
+      email:String(data.user?.email||s.email||emailFromToken(data.access_token)).toLowerCase()});
+  }catch{return null;}
 }
 export function getTeacher():{email:string;name:string}{
   const s=getSession();const email=(s?.email||"").toLowerCase();
