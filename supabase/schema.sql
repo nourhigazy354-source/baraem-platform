@@ -124,3 +124,55 @@ create policy "teacher delete own items" on teacher_items for delete to authenti
   using (teacher_email = (auth.jwt()->>'email'));
 grant select on teacher_items to anon, authenticated;
 grant insert, update, delete on teacher_items to authenticated;
+
+-- اسم المعلمة وكنيتها (2026-12-26): تُحفظ في auth user_metadata عند إنشاء
+-- الحساب/إعدادات اللوحة، وتُنسخ هنا حتى يعرف الطالب عند أي آنسة هو.
+alter table profiles add column if not exists first_name text;
+alter table profiles add column if not exists surname text;
+alter table profiles add column if not exists updated_at timestamptz default now();
+create unique index if not exists profiles_email_unique on profiles (lower(email)) where email is not null;
+grant select, insert, update on profiles to authenticated;
+drop policy if exists "own profile" on profiles;
+create policy "own profile" on profiles for all to authenticated
+  using (auth.uid()=id) with check (auth.uid()=id);
+-- قراءة عامة للاسم والكنية فقط عبر view، حتى تظهر «الآنسة فلانة» للطالب
+-- من رابطه دون كشف بريد المعلمات أو بقية بياناتهن.
+create or replace view teacher_names as
+  select email, display_name, first_name, surname from profiles;
+grant select on teacher_names to anon, authenticated;
+-- مزامنة تلقائية من بيانات حساب الدخول إلى profiles عند الإنشاء/التعديل
+create or replace function public.sync_teacher_profile()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles(id,email,display_name,first_name,surname,role,updated_at)
+  values (new.id, lower(new.email),
+    coalesce(new.raw_user_meta_data->>'teacher_name', new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name'),
+    nullif(split_part(coalesce(new.raw_user_meta_data->>'teacher_name',''),' ',1),''),
+    coalesce(new.raw_user_meta_data->>'teacher_surname', new.raw_user_meta_data->>'family_name'),
+    'teacher', now())
+  on conflict (id) do update set
+    email=excluded.email,
+    display_name=coalesce(excluded.display_name, public.profiles.display_name),
+    first_name=coalesce(excluded.first_name, public.profiles.first_name),
+    surname=coalesce(excluded.surname, public.profiles.surname),
+    updated_at=now();
+  return new;
+end $$;
+drop trigger if exists on_auth_user_teacher_profile on auth.users;
+create trigger on_auth_user_teacher_profile
+  after insert or update of email, raw_user_meta_data on auth.users
+  for each row execute function public.sync_teacher_profile();
+-- تعبئة المعلمات الموجودات من بيانات حساباتهن
+insert into profiles(id,email,display_name,first_name,surname,role,updated_at)
+select id, lower(email),
+  coalesce(raw_user_meta_data->>'teacher_name', raw_user_meta_data->>'full_name', raw_user_meta_data->>'name'),
+  nullif(split_part(coalesce(raw_user_meta_data->>'teacher_name',''),' ',1),''),
+  coalesce(raw_user_meta_data->>'teacher_surname', raw_user_meta_data->>'family_name'),
+  'teacher', now()
+from auth.users
+on conflict (id) do update set
+  email=excluded.email,
+  display_name=coalesce(excluded.display_name, profiles.display_name),
+  first_name=coalesce(excluded.first_name, profiles.first_name),
+  surname=coalesce(excluded.surname, profiles.surname),
+  updated_at=now();
