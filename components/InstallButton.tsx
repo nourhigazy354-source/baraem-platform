@@ -1,9 +1,11 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import {useLang} from "./LanguageProvider";
 
 type InstallPromptEvent=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:string}>};
 
 export default function InstallButton(){
+  const {t}=useLang();
   const deferred=useRef<InstallPromptEvent|null>(null);
   const [ready,setReady]=useState(false);      // نافذة تثبيت Chrome جاهزة
   const [installed,setInstalled]=useState(true); // مخفي حتى نتأكد أنه غير مثبّت
@@ -52,17 +54,17 @@ export default function InstallButton(){
     {showHelp&&<div role="note" style={{pointerEvents:"auto",background:"#fff",border:"2px solid #14b8a6",borderRadius:16,
         padding:"12px 16px",maxWidth:420,textAlign:"center",fontSize:16,lineHeight:1.8,boxShadow:"0 10px 28px #00000022"}}>
       {ios
-        ?<>لتثبيت التطبيق على آيفون: اضغطي زر <b>مشاركة</b> ⬆️ ثم <b>«إضافة إلى الشاشة الرئيسية»</b> 📲</>
-        :<>لتثبيت التطبيق: افتحي قائمة المتصفح <b>⋮</b> ثم اختاري <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> 📲</>}
+        ?<>{t("install.ios",{share:t("install.share"),add:t("install.addHome")})}</>
+        :<>{t("install.other",{menu:"⋮",install:t("install.install"),add:t("install.addHome")})}</>}
     </div>}
     <div style={{pointerEvents:"auto",display:"flex",alignItems:"center",gap:6}}>
       <button type="button" onClick={install}
         style={{background:"#0f766e",color:"#fff",border:0,cursor:"pointer",fontFamily:"inherit",
           fontSize:18,fontWeight:900,padding:"12px 26px",minHeight:48,borderRadius:999,
           boxShadow:"0 10px 24px #0f766e55"}}>
-        تثبيت التطبيق 📲{ready?"":""}
+        {t("install.btn")}{ready?"":""}
       </button>
-      <button type="button" onClick={dismiss} aria-label="إخفاء زر التثبيت"
+      <button type="button" onClick={dismiss} aria-label={t("install.hide")}
         style={{background:"#fff",color:"#5f4f33",border:"2px solid #ecd9ac",cursor:"pointer",fontFamily:"inherit",
           width:40,height:40,borderRadius:999,fontSize:16,lineHeight:1}}>✕</button>
     </div>

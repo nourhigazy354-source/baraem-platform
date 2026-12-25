@@ -2,8 +2,9 @@
 import {useEffect,useState} from "react";
 import {usePathname,useRouter} from "next/navigation";
 import {SESSION_KEY,emailFromToken,getSession} from "@/lib/session";
+import {useLang} from "./LanguageProvider";
 export default function AuthGuard({children}:{children:React.ReactNode}){
-  const path=usePathname();const router=useRouter();
+  const path=usePathname();const router=useRouter();const {t}=useLang();
   const [ready,setReady]=useState(false);
   useEffect(()=>{
     // Magic-link redirect: #access_token=...&refresh_token=...&expires_at=...
@@ -23,6 +24,6 @@ export default function AuthGuard({children}:{children:React.ReactNode}){
     setReady(true);
   },[path,router]);
   if(!ready)return <main className="wrap" style={{textAlign:"center",paddingTop:80}}>
-    <div style={{fontSize:56}}>🌿📖⭐</div><p className="sub">لحظة يا معلمة…</p></main>;
+    <div style={{fontSize:56}}>🌿📖⭐</div><p className="sub">{t("loadingMoment")}</p></main>;
   return <>{children}</>;
 }
