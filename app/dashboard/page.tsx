@@ -1,7 +1,7 @@
 "use client";
 import {Fragment,useCallback,useEffect,useState} from "react";
 import {gameLinks,examLinks} from "@/lib/content";
-import {getTeacher,getSession} from "@/lib/session";
+import {getTeacher,getSession,refreshSession,clearSession} from "@/lib/session";
 const SB_URL=process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SB_KEY=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const BASE="https://baraem-platform.vercel.app";
@@ -22,7 +22,16 @@ export default function Dashboard(){
     if(!SB_URL||!SB_KEY){setState("unconfigured");return;}
     setState("loading");
     try{
-      const r=await fetch(`${SB_URL}/rest/v1/results?select=*&order=created_at.desc&limit=50`,{headers:{apikey:SB_KEY,Authorization:`Bearer ${getSession()?.access_token||SB_KEY}`}});
+      const fetchResults=(token:string)=>fetch(`${SB_URL}/rest/v1/results?select=*&order=created_at.desc&limit=50`,{headers:{apikey:SB_KEY,Authorization:`Bearer ${token}`}});
+      let session=getSession();
+      // Renew an expired/near-expiry access token before querying (RLS needs a valid authenticated JWT).
+      if(session?.expires_at&&Date.now()/1000>session.expires_at-60)session=await refreshSession(SB_URL,SB_KEY)||session;
+      let r=await fetchResults(session?.access_token||SB_KEY);
+      if(r.status===401&&session?.refresh_token){
+        const renewed=await refreshSession(SB_URL,SB_KEY);
+        if(renewed)r=await fetchResults(renewed.access_token);
+        else{clearSession();window.location.href="/login";return;}
+      }
       if(!r.ok)throw new Error(String(r.status));
       const all:Result[]=await r.json();
       const me=getTeacher().email;
