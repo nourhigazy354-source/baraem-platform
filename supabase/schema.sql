@@ -70,3 +70,29 @@ create policy "teacher update own results" on results for update to authenticate
   with check (teacher_email = (auth.jwt()->>'email')
       or (teacher_email is null and (auth.jwt()->>'email') = 'nourhigazy354@gmail.com'));
 grant update on results to authenticated;
+
+-- إعدادات ألعاب كل معلمة (تحديات عجلة التحدي الخاصة بها):
+-- الطالب يقرأ تحديات معلمته من رابطه t= دون دخول (قراءة عامة لهذا الجدول فقط،
+-- محتواه تحديات لعب لا بيانات خاصة)، وكل معلمة تكتب/تعدّل صفها هي فقط.
+create table if not exists game_configs(
+  teacher_email text not null,
+  game_slug text not null,
+  items jsonb not null,
+  updated_at timestamptz default now(),
+  primary key (teacher_email, game_slug)
+);
+alter table game_configs enable row level security;
+drop policy if exists "public read game configs" on game_configs;
+create policy "public read game configs" on game_configs for select using (true);
+drop policy if exists "teacher write own game configs" on game_configs;
+create policy "teacher write own game configs" on game_configs for insert to authenticated
+  with check (teacher_email = (auth.jwt()->>'email'));
+drop policy if exists "teacher update own game configs" on game_configs;
+create policy "teacher update own game configs" on game_configs for update to authenticated
+  using (teacher_email = (auth.jwt()->>'email'))
+  with check (teacher_email = (auth.jwt()->>'email'));
+drop policy if exists "teacher delete own game configs" on game_configs;
+create policy "teacher delete own game configs" on game_configs for delete to authenticated
+  using (teacher_email = (auth.jwt()->>'email'));
+grant select on game_configs to anon, authenticated;
+grant insert, update, delete on game_configs to authenticated;
