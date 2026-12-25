@@ -15,6 +15,8 @@ export default function Login(){
   const [msgKey,setMsg]=useState("");
   const [gisFailed,setGisFailed]=useState(false);
   const [mode,setMode]=useState<"in"|"up">("in");
+  const [name,setName]=useState("");
+  const [surname,setSurname]=useState("");
   const [email,setEmail]=useState("");
   const [password,setPassword]=useState("");
   const [noticeKey,setNotice]=useState("");
@@ -41,7 +43,7 @@ export default function Login(){
         saveSession({access_token:data.access_token,refresh_token:data.refresh_token||undefined,
           expires_at:data.expires_at?Number(data.expires_at):(data.expires_in?Math.floor(Date.now()/1000)+Number(data.expires_in):undefined),
           email});
-        const nm=String(data.user?.user_metadata?.full_name||data.user?.user_metadata?.name||"").trim();
+        const nm=String(data.user?.user_metadata?.teacher_name||data.user?.user_metadata?.full_name||data.user?.user_metadata?.name||"").trim();
         if(email&&nm)saveTeacher(email,nm);
         router.replace("/dashboard");
       }catch{
@@ -59,9 +61,9 @@ export default function Login(){
           nonce:hashedNonce,auto_select:false,cancel_on_tap_outside:true});
         gisRef.current.innerHTML="";
         window.google.accounts.id.renderButton(gisRef.current,{
-          type:"standard",theme:"outline",size:"large",text:"continue_with",
+          type:"standard",theme:"outline",size:"medium",text:"continue_with",
           shape:"rectangular",logo_alignment:"left",locale:lang,
-          width:Math.min(400,Math.max(240,gisRef.current.clientWidth||400))});
+          width:Math.min(300,Math.max(240,gisRef.current.clientWidth||300))});
       }catch{if(!cancelled)setGisFailed(true);}
     }
     if(window.google?.accounts?.id){void init();}
@@ -80,6 +82,10 @@ export default function Login(){
   async function emailAuth(e:React.FormEvent){
     e.preventDefault();
     const em=email.trim().toLowerCase();
+    const nm=name.trim();const sn=surname.trim();
+    const fullName=[nm,sn].filter(Boolean).join(" ");
+    if(mode==="up"&&!nm){setState("error");setMsg("login.errName");return;}
+    if(mode==="up"&&!sn){setState("error");setMsg("login.errSurname");return;}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){setState("error");setMsg("login.errEmail");return;}
     if(password.length<6){setState("error");setMsg("login.errPassword");return;}
     if(!SB_URL||!SB_KEY){setState("error");setMsg("login.errDb");return;}
@@ -87,7 +93,7 @@ export default function Login(){
     try{
       const url=mode==="in"?`${SB_URL}/auth/v1/token?grant_type=password`:`${SB_URL}/auth/v1/signup`;
       const r=await fetch(url,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},
-        body:JSON.stringify({email:em,password})});
+        body:JSON.stringify(mode==="up"?{email:em,password,data:{teacher_name:fullName,teacher_surname:sn,full_name:fullName,name:fullName}}:{email:em,password})});
       const data=await r.json().catch(()=>null);
       if(!r.ok){
         const code=String(data?.error_code||data?.code||"");
@@ -105,11 +111,12 @@ export default function Login(){
         saveSession({access_token:data.access_token,refresh_token:data.refresh_token||undefined,
           expires_at:data.expires_at?Number(data.expires_at):(data.expires_in?Math.floor(Date.now()/1000)+Number(data.expires_in):undefined),
           email:em2});
-        const nm=String(data.user?.user_metadata?.full_name||data.user?.user_metadata?.name||"").trim();
-        if(nm)saveTeacher(em2,nm);
+        const savedName=String(data.user?.user_metadata?.teacher_name||data.user?.user_metadata?.full_name||data.user?.user_metadata?.name||fullName||"").trim();
+        if(savedName)saveTeacher(em2,savedName,String(data.user?.user_metadata?.teacher_surname||sn||""));
         router.replace("/dashboard");
       }else{
-        // signup succeeded but email confirmation required
+        // signup succeeded but email confirmation required; name is in Supabase metadata
+        if(fullName)saveTeacher(em,fullName,sn);
         setState("idle");setNotice("login.confirmSent");setMode("in");setPassword("");
       }
     }catch{setState("error");setMsg("login.errAuth");}
@@ -142,6 +149,10 @@ export default function Login(){
           <span style={{flex:1,height:1,background:"#e8d9b8"}}/>{t("login.or")}<span style={{flex:1,height:1,background:"#e8d9b8"}}/>
         </div>
         <form onSubmit={emailAuth} style={{display:"grid",gap:14}}>
+          {mode==="up"&&<input value={name} onChange={e=>setName(e.target.value)} placeholder={t("login.teacherName")} aria-label={t("login.teacherName")} type="text" autoComplete="name" required
+            style={{width:"100%",fontSize:19,padding:"13px 16px",borderRadius:14,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center",background:"#fffdf7",color:"#23403d",boxSizing:"border-box"}}/>}
+          {mode==="up"&&<input value={surname} onChange={e=>setSurname(e.target.value)} placeholder={t("login.teacherSurname")} aria-label={t("login.teacherSurname")} type="text" autoComplete="family-name" required
+            style={{width:"100%",fontSize:19,padding:"13px 16px",borderRadius:14,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center",background:"#fffdf7",color:"#23403d",boxSizing:"border-box"}}/>}
           <input value={email} onChange={e=>setEmail(e.target.value)} placeholder={t("login.teacherEmail")} aria-label={t("login.teacherEmail")} type="email" dir="ltr" autoComplete="email" required
             style={{width:"100%",fontSize:19,padding:"13px 16px",borderRadius:14,border:"2px solid #14b8a6",fontFamily:"inherit",textAlign:"center",background:"#fffdf7",color:"#23403d",boxSizing:"border-box"}}/>
           <input value={password} onChange={e=>setPassword(e.target.value)} placeholder={t("login.password")} aria-label={t("login.password")} type="password" dir="ltr" autoComplete={mode==="in"?"current-password":"new-password"} required
