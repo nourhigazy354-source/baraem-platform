@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
+import {useEffect,useState} from "react";
 import {useLang} from "@/components/LanguageProvider";
+import {getSession} from "@/lib/session";
 
 const stars=[["6%","12%",0],["14%","30%",.6],["88%","14%",.3],["80%","34%",.9],["24%","8%",1.2],["68%","10%",.4],["94%","44%",1.5],["4%","52%",1.1]];
 const bubbles=[["10%",46,0],["20%",30,2.4],["84%",54,1.2],["74%",34,3.6],["92%",26,5],["30%",22,6.2]];
@@ -8,6 +10,8 @@ const sprouts=["🌱","🌿","🌱","🌷","🌱","🌿","🌱"];
 
 export default function Home(){
   const {t}=useLang();
+  const [authed,setAuthed]=useState(false);
+  useEffect(()=>{setAuthed(Boolean(getSession()));},[]);
   return <main className="wrap homeWrap"><section className="hero liveHero" aria-label={t("home.welcome")}>
     <div className="liveSky" aria-hidden="true">
       <div className="liveSun">☀️</div>
@@ -19,6 +23,8 @@ export default function Home(){
     <img className="liveLogo" src="/baraem-itkan-logo.png" alt="براعم إتقان"/>
     <h1>{t("home.welcome")}</h1>
     <p className="sub">{t("home.heroSub")}</p>
-    <Link className="btn liveLogin" href="/login">👩‍🏫 {t("login.title")}</Link>
+    {authed
+      ? <Link className="btn liveLogin" href="/dashboard">📊 {t("nav.dashboard")}</Link>
+      : <Link className="btn liveLogin" href="/login">👩‍🏫 {t("login.title")}</Link>}
   </section></main>;
 }
