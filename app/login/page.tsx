@@ -123,13 +123,15 @@ export default function Login(){
         ?<div className="note" style={{fontSize:20,lineHeight:1.9}}>✅ {t(msgKey)}<br/>
           <span style={{fontSize:16}}>{t("login.spam")}</span></div>
         :<div style={{display:"grid",gap:14,marginTop:10}}>
-          {GOOGLE_CLIENT_ID&&!gisFailed
-            ?<div ref={gisRef} aria-label={t("login.google")} style={{display:"flex",justifyContent:"center",minHeight:44,width:"100%"}}/>
-            :          <button type="button" onClick={google}
-            style={{display:"flex",alignItems:"center",justifyContent:"center",gap:12,width:"100%",background:"#fff",color:"#3c4043",border:"2px solid #dadce0",borderRadius:14,padding:"13px 16px",fontSize:20,fontWeight:700,fontFamily:"inherit",cursor:"pointer",boxShadow:"0 2px 8px #00000014"}}>
+          {GOOGLE_CLIENT_ID&&!gisFailed&&
+            <div ref={gisRef} aria-label={t("login.google")} style={{display:"flex",justifyContent:"center",minHeight:44,width:"100%"}}/>}
+          {(gisFailed||(state==="error"&&msgKey==="login.errGoogle"))&&
+            <p role="alert" style={{color:"#0f766e",fontWeight:800,margin:0,fontSize:17}}>{t("login.googleAltHint")}</p>}
+          <button type="button" onClick={google}
+            style={{display:"flex",alignItems:"center",justifyContent:"center",gap:12,width:"100%",background:(gisFailed||(state==="error"&&msgKey==="login.errGoogle"))?"#ccfbf1":"#fff",color:"#3c4043",border:(gisFailed||(state==="error"&&msgKey==="login.errGoogle"))?"3px solid #0f766e":"2px solid #dadce0",borderRadius:14,padding:"13px 16px",fontSize:19,fontWeight:800,fontFamily:"inherit",cursor:"pointer",boxShadow:"0 2px 8px #00000014"}}>
             <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-            {t("login.google")}
-          </button>}
+            {GOOGLE_CLIENT_ID?t("login.googleAlt"):t("login.google")}
+          </button>
           <div style={{display:"flex",alignItems:"center",gap:12,color:"#8a6d3b",fontWeight:700}}>
             <span style={{flex:1,height:1,background:"#e8d9b8"}}/>{t("login.or")}<span style={{flex:1,height:1,background:"#e8d9b8"}}/>
           </div>
