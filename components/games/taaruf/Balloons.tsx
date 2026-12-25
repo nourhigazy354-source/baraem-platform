@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import { BALLOON_SURPRISES } from "@/lib/games/taaruf";
 import { sound } from "@/lib/games/sound";
+import type { AnswerEntry } from "@/lib/games/save-result";
 
 const BALLOON_COLORS = ["#ec4899", "#3b82f6", "#f59e0b", "#14b8a6", "#a855f7", "#ef4444"];
 
@@ -15,12 +16,13 @@ export default function Balloons({
 }: {
   female: boolean;
   showEn: boolean;
-  onProgress: (count: number) => void;
+  onProgress: (count: number, answers: AnswerEntry[]) => void;
   onNextGame: () => void;
 }) {
   const { t } = useLang();
   const [popped, setPopped] = useState<boolean[]>(() => BALLOON_SURPRISES.map(() => false));
   const [last, setLast] = useState<number | null>(null);
+  const [entries, setEntries] = useState<AnswerEntry[]>([]);
   const count = popped.filter(Boolean).length;
   const allDone = count >= BALLOON_SURPRISES.length;
 
@@ -31,7 +33,16 @@ export default function Balloons({
     next[i] = true;
     setPopped(next);
     setLast(i);
-    onProgress(next.filter(Boolean).length);
+    const s = BALLOON_SURPRISES[i];
+    const nextEntries = [...entries, {
+      q: `🎈 ${i + 1}`,
+      given: `${s.emoji} ${female ? s.f : s.m}`,
+      correct: "",
+      type: "balloon",
+      section: "balloons",
+    }];
+    setEntries(nextEntries);
+    onProgress(next.filter(Boolean).length, nextEntries);
   }
 
   return (

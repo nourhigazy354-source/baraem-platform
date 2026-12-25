@@ -4,6 +4,7 @@ import { useLang } from "@/components/LanguageProvider";
 import { TAARUF_QUESTIONS } from "@/lib/games/taaruf";
 import { rotationForIndex } from "@/lib/games/wheel-math";
 import { sound } from "@/lib/games/sound";
+import type { AnswerEntry } from "@/lib/games/save-result";
 
 const COLORS = ["#fde68a", "#99f6e4", "#fbcfe8", "#bfdbfe", "#ddd6fe", "#fed7aa", "#bbf7d0"];
 
@@ -23,7 +24,7 @@ export default function TaarufWheel({
 }: {
   female: boolean;
   showEn: boolean;
-  onAnswered: (count: number) => void;
+  onAnswered: (count: number, answers: AnswerEntry[]) => void;
   onNextGame: () => void;
 }) {
   const { t } = useLang();
@@ -33,6 +34,8 @@ export default function TaarufWheel({
   const [spinning, setSpinning] = useState(false);
   const [current, setCurrent] = useState<number | null>(null);
   const [answered, setAnswered] = useState<boolean[]>(() => qs.map(() => false));
+  const [entries, setEntries] = useState<AnswerEntry[]>([]);
+  const [answerText, setAnswerText] = useState("");
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const doneCount = answered.filter(Boolean).length;
   const allDone = doneCount >= qs.length;
@@ -61,8 +64,18 @@ export default function TaarufWheel({
     const next = answered.slice();
     next[current] = true;
     setAnswered(next);
+    const entry: AnswerEntry = {
+      q: `${qs[current].emoji} ${female ? qs[current].f : qs[current].m}`,
+      given: answerText.trim(),
+      correct: "",
+      type: "taaruf-wheel",
+      section: "wheel",
+    };
+    const nextEntries = [...entries, entry];
+    setEntries(nextEntries);
+    setAnswerText("");
     setCurrent(null);
-    onAnswered(next.filter(Boolean).length);
+    onAnswered(next.filter(Boolean).length, nextEntries);
   }
 
   const C = 170;
@@ -110,6 +123,14 @@ export default function TaarufWheel({
             {female ? qs[current].f : qs[current].m}
           </h2>
           {showEn && <p dir="ltr" lang="en" style={{ color: "#5f4f33", fontSize: 17, margin: "2px 0 10px" }}>{qs[current].en}</p>}
+          <p>
+            <input
+              value={answerText}
+              onChange={(e) => setAnswerText(e.target.value)}
+              placeholder={t(female ? "taaruf.writeAnswerF" : "taaruf.writeAnswerM")}
+              style={{ fontSize: 20, padding: 12, borderRadius: 14, border: "2px solid #14b8a6", textAlign: "center", fontFamily: "inherit", width: "92%", maxWidth: 440 }}
+            />
+          </p>
           <button className="btn" style={{ border: 0, cursor: "pointer", fontSize: 22, fontFamily: "inherit" }} onClick={markAnswered}>
             {t("taaruf.answeredStar")}
           </button>

@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import { TAARUF_TOTAL } from "@/lib/games/taaruf";
 import { sound } from "@/lib/games/sound";
+import type { AnswerEntry } from "@/lib/games/save-result";
 import TaarufWheel from "./TaarufWheel";
 import ThisOrThat from "./ThisOrThat";
 import Balloons from "./Balloons";
@@ -22,7 +23,7 @@ export default function TaarufGame({
 }: {
   female: boolean;
   name: string;
-  onSaveScore: (score: number, total: number) => void;
+  onSaveScore: (score: number, total: number, answers: AnswerEntry[]) => void;
   onShowDone: () => void;
   onCelebrate: () => void;
 }) {
@@ -32,6 +33,9 @@ export default function TaarufGame({
   const [wheelStars, setWheelStars] = useState(0);
   const [thisStars, setThisStars] = useState(0);
   const [balloonStars, setBalloonStars] = useState(0);
+  const [wheelAnswers, setWheelAnswers] = useState<AnswerEntry[]>([]);
+  const [thisAnswers, setThisAnswers] = useState<AnswerEntry[]>([]);
+  const [balloonAnswers, setBalloonAnswers] = useState<AnswerEntry[]>([]);
   const savedRef = useRef(false);
   const stars = wheelStars + thisStars + balloonStars;
 
@@ -39,7 +43,7 @@ export default function TaarufGame({
     sound.pop();
     if (next === 3 && !savedRef.current) {
       savedRef.current = true;
-      onSaveScore(stars, TAARUF_TOTAL);
+      onSaveScore(stars, TAARUF_TOTAL, [...wheelAnswers, ...thisAnswers, ...balloonAnswers]);
       onCelebrate();
       sound.fanfare();
     }
@@ -83,13 +87,13 @@ export default function TaarufGame({
       )}
 
       {stage === 0 && (
-        <TaarufWheel female={female} showEn={showEn} onAnswered={setWheelStars} onNextGame={() => go(1)} />
+        <TaarufWheel female={female} showEn={showEn} onAnswered={(n, a) => { setWheelStars(n); setWheelAnswers(a); }} onNextGame={() => go(1)} />
       )}
       {stage === 1 && (
-        <ThisOrThat female={female} showEn={showEn} onProgress={setThisStars} onNextGame={() => go(2)} />
+        <ThisOrThat female={female} showEn={showEn} onProgress={(n, a) => { setThisStars(n); setThisAnswers(a); }} onNextGame={() => go(2)} />
       )}
       {stage === 2 && (
-        <Balloons female={female} showEn={showEn} onProgress={setBalloonStars} onNextGame={() => go(3)} />
+        <Balloons female={female} showEn={showEn} onProgress={(n, a) => { setBalloonStars(n); setBalloonAnswers(a); }} onNextGame={() => go(3)} />
       )}
       {stage === 3 && (
         <StudentCard female={female} name={name} stars={stars} totalStars={TAARUF_TOTAL} onFinish={onShowDone} />

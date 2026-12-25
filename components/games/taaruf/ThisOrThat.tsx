@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import { THIS_OR_THAT } from "@/lib/games/taaruf";
 import { sound } from "@/lib/games/sound";
+import type { AnswerEntry } from "@/lib/games/save-result";
 
 // لعبة «هذا أم هذا؟»: اختيار بين صورتين، نجمة لكل اختيار.
 export default function ThisOrThat({
@@ -13,12 +14,13 @@ export default function ThisOrThat({
 }: {
   female: boolean;
   showEn: boolean;
-  onProgress: (count: number) => void;
+  onProgress: (count: number, answers: AnswerEntry[]) => void;
   onNextGame: () => void;
 }) {
   const { t } = useLang();
   const [i, setI] = useState(0);
   const [chosen, setChosen] = useState<string | null>(null);
+  const [entries, setEntries] = useState<AnswerEntry[]>([]);
   const pair = THIS_OR_THAT[Math.min(i, THIS_OR_THAT.length - 1)];
   const finished = i >= THIS_OR_THAT.length;
 
@@ -26,7 +28,16 @@ export default function ThisOrThat({
     if (chosen) return;
     sound.success();
     setChosen(label);
-    onProgress(i + 1);
+    const opt = [pair.a, pair.b].find((o) => o.ar === label);
+    const nextEntries = [...entries, {
+      q: `${pair.a.emoji} ${pair.a.ar} / ${pair.b.emoji} ${pair.b.ar}`,
+      given: opt ? `${opt.emoji} ${opt.ar}` : label,
+      correct: "",
+      type: "this-or-that",
+      section: "this",
+    }];
+    setEntries(nextEntries);
+    onProgress(i + 1, nextEntries);
     setTimeout(() => {
       setChosen(null);
       setI(i + 1);
