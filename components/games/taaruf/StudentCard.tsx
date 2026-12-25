@@ -22,6 +22,7 @@ export default function StudentCard({
   const [circle, setCircle] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState(false);
+  const [savedImg, setSavedImg] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const accent = female ? "#ec4899" : "#2563eb";
   const bg = female ? "#fdf2f8" : "#eff6ff";
@@ -132,23 +133,49 @@ export default function StudentCard({
     x.font = "700 40px Cairo,sans-serif";
     x.fillText(female ? "أَهْلًا وَسَهْلًا، نَوَّرْتِ حَلْقَتَنَا 🌟" : "أَهْلًا وَسَهْلًا، نَوَّرْتَ حَلْقَتَنَا 🌟", W / 2, 1072);
 
-    const save = (href: string) => {
+    const blob = await new Promise<Blob | null>((res) => {
+      if (c.toBlob) c.toBlob((b) => res(b), "image/png");
+      else res(null);
+    });
+    const fileName = `بطاقة-${name}.png`;
+    if (!blob) {
+      // احتياط أخير: صورة معروضة للحفظ بالضغط المطوّل
+      setSavedImg(c.toDataURL("image/png"));
+      sound.fanfare();
+      return;
+    }
+    // ١) الهاتف أولًا: مشاركة الملف (حفظ في الصور / إرسال واتساب مباشرة)
+    const file = new File([blob], fileName, { type: "image/png" });
+    const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+    if (nav.canShare && nav.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: fileName });
+        sound.fanfare();
+        return;
+      } catch (e) {
+        if ((e as Error)?.name === "AbortError") return; // ألغت المعلمة بنفسها
+        // غير ذلك: نكمل للبديل أسفل
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const isTouch = window.matchMedia?.("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+    if (isTouch) {
+      // ٢) هاتف بلا مشاركة ملفات: اعرضي الصورة للحفظ بالضغط المطوّل
+      // (رابط a.download لا يحفظ شيئًا في متصفحات الهاتف الداخلية)
+      setSavedImg((prev) => {
+        if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
+        return url;
+      });
+    } else {
+      // ٣) كمبيوتر: التنزيل العادي كما كان
       const a = document.createElement("a");
-      a.download = `بطاقة-${name}.png`;
-      a.href = href;
+      a.download = fileName;
+      a.href = url;
       document.body.appendChild(a);
       a.click();
       a.remove();
-    };
-    if (c.toBlob) {
-      c.toBlob((blob) => {
-        if (blob) {
-          const url = URL.createObjectURL(blob);
-          save(url);
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
-        } else save(c.toDataURL("image/png"));
-      }, "image/png");
-    } else save(c.toDataURL("image/png"));
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
     sound.fanfare();
   }
 
@@ -192,6 +219,13 @@ export default function StudentCard({
           {t("taaruf.finish")}
         </button>
       </p>
+      {savedImg && (
+        <div style={{ marginTop: 14 }}>
+          <p style={{ fontWeight: 900, color: "#0f766e", fontSize: 19 }}>{t("play.saveCardHint")}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={savedImg} alt={name} style={{ width: "100%", maxWidth: 420, borderRadius: 18, border: "3px solid #f59e0b" }} />
+        </div>
+      )}
     </div>
   );
 }
