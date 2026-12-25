@@ -13,6 +13,7 @@ export default function InstallButton({variant}:{variant?:"menu"}={}){
   const [ready,setReady]=useState(false);      // نافذة تثبيت Chrome جاهزة
   const [installed,setInstalled]=useState(true); // مخفي حتى نتأكد أنه غير مثبّت
   const [ios,setIos]=useState(false);
+  const [inApp,setInApp]=useState(false);
   const [showHelp,setShowHelp]=useState(false);
   const [dismissed,setDismissed]=useState(false);
 
@@ -20,10 +21,14 @@ export default function InstallButton({variant}:{variant?:"menu"}={}){
     if("serviceWorker" in navigator){
       navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(()=>{});
     }
+    // حدث التثبيت قد يصل قبل تركيب الزر: التقطناه مبكراً في Chrome
+    const early=(window as unknown as {__baraemInstallPrompt?:InstallPromptEvent}).__baraemInstallPrompt;
+    if(early){deferred.current=early;setReady(true);}
     const standalone=window.matchMedia("(display-mode: standalone)").matches
       ||(navigator as unknown as {standalone?:boolean}).standalone===true;
     setInstalled(standalone);
     setIos(/iphone|ipad|ipod/i.test(navigator.userAgent));
+    setInApp(/whatsapp|instagram|fban|fbav|; wv\)/i.test(navigator.userAgent));
     try{if(sessionStorage.getItem("baraem-install-dismissed"))setDismissed(true);}catch{}
     const onPrompt=(e:Event)=>{e.preventDefault();deferred.current=e as InstallPromptEvent;setReady(true);};
     const onInstalled=()=>{setInstalled(true);deferred.current=null;setReady(false);};
@@ -60,7 +65,9 @@ export default function InstallButton({variant}:{variant?:"menu"}={}){
     </button>
     {showHelp&&<div role="note" style={{background:"#fff",border:"2px solid #14b8a6",borderRadius:16,
         padding:"12px 16px",marginTop:8,textAlign:"center",fontSize:15,lineHeight:1.8}}>
-      {ios
+      {inApp
+        ?<>{t("install.inApp")}</>
+        :ios
         ?<>{t("install.ios",{share:t("install.share"),add:t("install.addHome")})}</>
         :<>{t("install.other",{menu:"⋮",install:t("install.install"),add:t("install.addHome")})}</>}
     </div>}
@@ -73,7 +80,9 @@ export default function InstallButton({variant}:{variant?:"menu"}={}){
       display:"flex",flexDirection:"column",alignItems:"flex-end",gap:8,zIndex:50,pointerEvents:"none"}}>
     {showHelp&&<div role="note" style={{pointerEvents:"auto",background:"#fff",border:"2px solid #14b8a6",borderRadius:16,
         padding:"12px 16px",maxWidth:420,textAlign:"center",fontSize:16,lineHeight:1.8,boxShadow:"0 10px 28px #00000022"}}>
-      {ios
+      {inApp
+        ?<>{t("install.inApp")}</>
+        :ios
         ?<>{t("install.ios",{share:t("install.share"),add:t("install.addHome")})}</>
         :<>{t("install.other",{menu:"⋮",install:t("install.install"),add:t("install.addHome")})}</>}
     </div>}
