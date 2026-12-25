@@ -74,6 +74,7 @@ export default function Login(){
           </form>
         </div>}
       <p style={{color:"#8a6d3b",fontSize:14,marginTop:22}}>بدون كلمة مرور — بيوصلك رابط دخول على إيميلك، اضغطيه وبتدخلي مباشرة.</p>
+      <p style={{fontSize:14,marginTop:6}}><a href="/privacy" style={{color:"#0f766e",fontWeight:700}}>سياسة الخصوصية</a></p>
     </div>
   </main>;
 }
