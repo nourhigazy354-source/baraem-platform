@@ -13,6 +13,8 @@ const BASE="https://baraem-platform.vercel.app";
 type Result=ResultRecord;
 const gameTitle=(slug:string,t:(k:string)=>string)=>slug==="party"
   ?"🎉 "+t("party.resultTitle")
+  :slug==="reminder"?"🔔 "+t("reminders.resultTitle")
+  :slug==="friday"?"🕌 "+t("friday.resultTitle")
   :slug.startsWith("exam-")
   ?"📝 "+(examLinks.some(e=>e.slug===slug.slice(5))?t("exam."+slug.slice(5)):slug.startsWith("exam-custom")?t("examBuilder.customExam"):slug)
   :gameLinks.some(g=>g.slug===slug)?t("item."+slug+".t"):slug;
