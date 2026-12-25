@@ -8,7 +8,7 @@ import ChallengeWheel from "@/components/games/ChallengeWheel";
 import TaarufGame from "@/components/games/taaruf/TaarufGame";
 import { CHALLENGES, GAME_SLUGS, QUIZZES } from "@/lib/games/data";
 import { TAARUF_TOTAL } from "@/lib/games/taaruf";
-import { flushPendingResults, saveResult, type SaveOutcome } from "@/lib/games/save-result";
+import { flushPendingResults, saveResult, type AnswerEntry, type SaveOutcome } from "@/lib/games/save-result";
 import { sound } from "@/lib/games/sound";
 
 function PlayInner() {
@@ -36,15 +36,15 @@ function PlayInner() {
     void flushPendingResults();
   }, []);
 
-  async function saveScore(finalScore: number) {
+  async function saveScore(finalScore: number, answers?: AnswerEntry[]) {
     setScore(finalScore);
     if (savedRef.current) return;
     savedRef.current = true;
-    setSaved(await saveResult(name.trim() || "بدون اسم", slug, finalScore, total, teacher));
+    setSaved(await saveResult(name.trim() || "بدون اسم", slug, finalScore, total, teacher, answers));
   }
 
-  function finish(finalScore: number) {
-    void saveScore(finalScore);
+  function finish(finalScore: number, answers?: AnswerEntry[]) {
+    void saveScore(finalScore, answers);
     setDone(true);
     setBurst((b) => b + 1);
     sound.fanfare();
@@ -90,7 +90,7 @@ function PlayInner() {
         <TaarufGame
           female={!!female}
           name={name}
-          onSaveScore={(s) => void saveScore(s)}
+          onSaveScore={(s, _total, answers) => void saveScore(s, answers)}
           onShowDone={() => {
             setDone(true);
             setBurst((b) => b + 1);
