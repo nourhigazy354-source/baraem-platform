@@ -1,2 +1,2 @@
 import Section from "@/components/Section";import {questions} from "@/lib/content";
-export default function Page(){return <Section title="الأسئلة والمسابقات" sub="أسئلة مضبوطة ومسابقات ممتعة" items={questions}/>}
+export default function Page(){return <Section titleKey="sec.questions.t" subKey="sec.questions.s" items={questions}/>}
