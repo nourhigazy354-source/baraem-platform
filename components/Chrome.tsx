@@ -7,8 +7,7 @@ import LanguageProvider,{useLang} from "./LanguageProvider";
 
 function Footer(){
   const {t}=useLang();
-  return <footer>{t("footer")}
-    <br/><a href="/privacy" style={{color:"inherit"}}>{t("privacy")}</a></footer>;
+  return <footer>{t("footer")}</footer>;
 }
 
 export default function Chrome({children}:{children:React.ReactNode}){
@@ -17,6 +16,6 @@ export default function Chrome({children}:{children:React.ReactNode}){
   const standalone=path==="/login"||path==="/privacy"||studentPage;
   const body=standalone
     ? <>{children}{!studentPage&&<InstallButton/>}</>
-    : <AuthGuard><Header/>{children}<Footer/><InstallButton/></AuthGuard>;
+    : <AuthGuard><Header/>{children}<Footer/></AuthGuard>;
   return <LanguageProvider>{body}</LanguageProvider>;
 }

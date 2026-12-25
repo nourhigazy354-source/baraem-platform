@@ -5,7 +5,7 @@ import {usePathname} from "next/navigation";
 
 type InstallPromptEvent=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:string}>};
 
-export default function InstallButton(){
+export default function InstallButton({variant}:{variant?:"menu"}={}){
   const {t}=useLang();
   const path=usePathname();
   const inFlow=path==="/login"||path==="/privacy";
@@ -35,7 +35,7 @@ export default function InstallButton(){
     };
   },[]);
 
-  if(installed||dismissed)return null;
+  if(installed||(dismissed&&variant!=="menu"))return null;
 
   async function install(){
     if(deferred.current){
@@ -51,6 +51,20 @@ export default function InstallButton(){
     setDismissed(true);
     try{sessionStorage.setItem("baraem-install-dismissed","1");}catch{}
   }
+
+  if(variant==="menu")return <div>
+    <button type="button" onClick={install}
+      style={{background:"#0f766e",color:"#fff",border:0,cursor:"pointer",fontFamily:"inherit",
+        fontSize:16,fontWeight:900,padding:"12px 16px",minHeight:48,width:"100%",borderRadius:999}}>
+      {t("install.btn")}
+    </button>
+    {showHelp&&<div role="note" style={{background:"#fff",border:"2px solid #14b8a6",borderRadius:16,
+        padding:"12px 16px",marginTop:8,textAlign:"center",fontSize:15,lineHeight:1.8}}>
+      {ios
+        ?<>{t("install.ios",{share:t("install.share"),add:t("install.addHome")})}</>
+        :<>{t("install.other",{menu:"⋮",install:t("install.install"),add:t("install.addHome")})}</>}
+    </div>}
+  </div>;
 
   return <div>{!inFlow&&<div aria-hidden style={{height:"calc(84px + env(safe-area-inset-bottom))"}}/>}
   <div style={inFlow
