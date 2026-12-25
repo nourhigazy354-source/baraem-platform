@@ -15,7 +15,7 @@ export default function Privacy(){
     <div style={{background:"#fff",border:"2px solid #f0d9a8",borderRadius:28,padding:"36px 30px",boxShadow:"0 12px 32px #00000014"}}>
       <div style={{textAlign:"center"}}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/baraem-itkan-logo.jpg" alt="براعم إتقان" style={{height:150,objectFit:"contain"}}/>
+        <img src="/baraem-itkan-logo.png" alt="براعم إتقان" style={{height:150,objectFit:"contain"}}/>
         <h1 style={{color:"#0f766e",margin:"10px 0 4px",fontSize:32}}>سياسة الخصوصية</h1>
         <p className="sub" style={{margin:0}}>منصة براعم إتقان 🌿</p>
       </div>
