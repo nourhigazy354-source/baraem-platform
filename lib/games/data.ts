@@ -16,4 +16,4 @@ export const CHALLENGES = [
   "اِبْتَسِمْ وَقُلْ أَنَا بَطَلُ الْقُرْآنِ",
 ];
 
-export const GAME_SLUGS = ["taaruf-girls", "taaruf-boys", "challenge-wheel", "juz-amma", "adab-shurb"] as const;
+export const GAME_SLUGS = ["taaruf-girls", "taaruf-boys", "challenge-wheel", "juz-amma", "adab-shurb", "fatha-sukun"] as const;
