@@ -18,6 +18,11 @@ export function getSession():Session|null{
     return s;
   }catch{return null;}
 }
+export function saveSession(s:Session){
+  const session={...s,email:(s.email||emailFromToken(s.access_token)).toLowerCase()};
+  try{localStorage.setItem(SESSION_KEY,JSON.stringify(session));}catch{}
+  return session;
+}
 export function getTeacher():{email:string;name:string}{
   const s=getSession();const email=(s?.email||"").toLowerCase();
   try{
