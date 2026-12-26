@@ -13,23 +13,25 @@ const LEVELS = [
   { id: "balloons", emoji: "🎈", key: "letters.level.balloons" },
 ] as const;
 
-// نطق عربي واضح وبطيء من متصفح الجهاز
-function speak(text: string) {
+// صوت «سلمى الصغيرة» الحقيقي — ملفات صوتية، لا نطق جهاز
+// a01..a05 الحروف وكلماتها، a06 اسمعي واختاري، a07 أحسنت، a08 حاولي مجددًا،
+// a09 طابقي، a10 فرقعي البالون، a11 نجمة الحروف
+let currentAudio: HTMLAudioElement | null = null;
+function playClip(n: number, then?: () => void) {
   try {
-    const synth = window.speechSynthesis;
-    if (!synth) return false;
-    synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "ar-SA";
-    u.rate = 0.72;
-    u.pitch = 1.1;
-    const ar = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith("ar"));
-    if (ar) u.voice = ar;
-    synth.speak(u);
-    return true;
-  } catch {
-    return false;
-  }
+    currentAudio?.pause();
+    const a = new Audio(`/audio/letters-five/a${String(n).padStart(2, "0")}.mp3`);
+    currentAudio = a;
+    if (then) a.onended = then;
+    a.play().catch(() => { /* مقاطعة تشغيل سابق */ });
+  } catch { /* ignore */ }
+}
+function playSeq(ns: number[]) {
+  if (!ns.length) return;
+  playClip(ns[0], ns.length > 1 ? () => playSeq(ns.slice(1)) : undefined);
+}
+function letterClip(it: LetterItem) {
+  return LETTERS_FIVE.indexOf(it) + 1;
 }
 
 // ترتيب ثابت متنوع: الصحيحة لا تكون أولًا دائمًا
@@ -70,7 +72,8 @@ export default function LettersFiveGame({
   const choices = useMemo(() => choicesFor(item, idx), [item, idx]);
   const balloons = useMemo(() => balloonOrder(idx), [idx]);
 
-  useEffect(() => () => { try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } }, []);
+  useEffect(() => () => { try { currentAudio?.pause(); } catch { /* ignore */ } }, []);
+  useEffect(() => { if (screen === "cert") playClip(11); }, [screen]);
 
   function record(q: string, given: string) {
     setStars((s) => s + 1);
@@ -114,33 +117,36 @@ export default function LettersFiveGame({
     setPopped([]);
     setScreen("level");
     sound.pop();
+    if (LEVELS[l].id === "choose") playSeq([6, 1]);
+    if (LEVELS[l].id === "match") playClip(9);
+    if (LEVELS[l].id === "balloons") playSeq([10, 1]);
   }
 
   // ١) اسمعي الحرف: اضغطي بطاقة، اسمعي اسم الحرف وكلمته، نجمة لكل حرف
   function tapCard(it: LetterItem) {
-    speak(`${it.name}. ${it.name} ${it.wordSay}`);
+    playClip(letterClip(it));
     sound.pop();
     if (tapped.includes(it.letter)) return;
     const next = [...tapped, it.letter];
     setTapped(next);
     record(`${t("letters.level.listen")}: ${it.letter}`, `${it.letter} — ${it.word}`);
-    if (next.length >= LETTERS_FIVE.length) setTimeout(completeLevel, 1300);
+    if (next.length >= LETTERS_FIVE.length) setTimeout(completeLevel, 2400);
   }
 
   // ٢) اختاري الحرف الذي تسمعينه / ٣) طابقي الصورة مع حرفها الأول
   function pick(it: LetterItem) {
     if (it.letter === item.letter) {
       sound.success();
-      speak(`${item.name}. ${item.wordSay}`);
+      playSeq([7, letterClip(item)]);
       record(
         lvl.id === "match" ? `${t("letters.level.match")}: ${item.emoji} ${item.word}` : `${t("letters.level.choose")}: ${item.name}`,
         item.letter
       );
-      setTimeout(advance, 1000);
+      setTimeout(advance, 2800);
     } else {
       setWrong(it.letter);
       sound.tryAgain();
-      speak(t("letters.tryAgainSay"));
+      playClip(8);
       setTimeout(() => setWrong(""), 900);
     }
   }
@@ -151,13 +157,13 @@ export default function LettersFiveGame({
     if (it.letter === item.letter) {
       sound.balloonPop();
       setPopped((p) => [...p, it.letter]);
-      speak(`${item.name}. ${item.wordSay}`);
+      playSeq([7, letterClip(item)]);
       record(`${t("letters.level.balloons")}: ${item.name}`, item.letter);
-      setTimeout(advance, 1100);
+      setTimeout(advance, 2800);
     } else {
       setWrong(it.letter);
       sound.tryAgain();
-      speak(t("letters.tryAgainSay"));
+      playClip(8);
       setTimeout(() => setWrong(""), 900);
     }
   }
@@ -221,7 +227,7 @@ export default function LettersFiveGame({
         <>
           <h2 style={{ fontSize: 28 }}>{t("letters.chooseHint")}</h2>
           <button
-            onClick={() => speak(item.name)}
+            onClick={() => playSeq([6, letterClip(item)])}
             style={{ fontSize: 26, fontWeight: 900, padding: "14px 28px", borderRadius: 999, border: "none", background: "#0f766e", color: "#fff", cursor: "pointer", margin: "12px 0 20px" }}
           >
             🔊 {t("letters.listenLetter")}
@@ -240,7 +246,7 @@ export default function LettersFiveGame({
         <>
           <h2 style={{ fontSize: 28 }}>{t("letters.matchHint")}</h2>
           <button
-            onClick={() => speak(item.wordSay)}
+            onClick={() => playClip(letterClip(item))}
             style={{ background: "#fff7ed", border: "4px solid #fed7aa", borderRadius: 32, padding: "10px 34px", cursor: "pointer", margin: "10px 0 20px" }}
             aria-label={item.word}
           >
@@ -261,7 +267,7 @@ export default function LettersFiveGame({
         <>
           <h2 style={{ fontSize: 28 }}>{t("letters.balloonsHint")}</h2>
           <button
-            onClick={() => speak(item.name)}
+            onClick={() => playSeq([10, letterClip(item)])}
             style={{ fontSize: 26, fontWeight: 900, padding: "14px 28px", borderRadius: 999, border: "none", background: "#0f766e", color: "#fff", cursor: "pointer", margin: "12px 0 20px" }}
           >
             🔊 {t("letters.listenLetter")}
