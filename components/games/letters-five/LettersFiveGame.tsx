@@ -167,8 +167,9 @@ export default function LettersFiveGame({
     if (it.letter === item.letter) {
       setLocked(true);
       sound.success();
-      // مطابقة الصورة: مدح فقط بلا اسم حرف. اختاري الحرف: مدح + اسم الحرف فقط
-      const seq = lvl.id === "match" ? [7] : [7, letterOnlyClip(item)];
+      // مدح فقط عند الإجابة الصحيحة — لا يُنطق اسم الحرف السابق أبدًا عند الانتقال
+      // (ممنوع: «أحسنت… ألف… باء»)، ثم advance تنطق الحرف/الكلمة الجديد فقط
+      const seq = [7];
       record(
         lvl.id === "match" ? `${t("letters.level.match")}: ${item.emoji} ${item.word}` : `${t("letters.level.choose")}: ${item.name}`,
         item.letter
@@ -196,7 +197,8 @@ export default function LettersFiveGame({
       record(`${t("letters.level.balloons")}: ${item.name}`, item.letter);
       let moved = false;
       const go = () => { if (!moved) { moved = true; advance(); } };
-      playSeq([7, letterOnlyClip(item)], go);
+      // مدح فقط، بلا اسم الحرف السابق؛ advance تنطق الحرف الجديد فقط
+      playSeq([7], go);
       setTimeout(go, 4500);
     } else {
       setWrong(it.letter);
