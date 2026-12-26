@@ -5,6 +5,7 @@ export const games:Item[]=[
  {id:"challenge-wheel",title:"عجلة التحدي القرآنية",desc:"١٢ تحديًا ممتعًا لأعمار ٤–٧",href:"/play/challenge-wheel",emoji:"🎡"},
  {id:"juz-amma",title:"خريطة كنز جزء عمّ",desc:"٣٧ محطة سورة من الناس إلى النبأ، تقدم محفوظ وشهادة عند الكنز",href:"/play/juz-amma",emoji:"🗺️"},
  {id:"adab-shurb",title:"لعبة آداب الشرب",desc:"تذكير بالدرس و٩ أنشطة متنوعة: ترتيب ومطابقة وصح/خطأ ونشاط حركي",href:"/play/adab-shurb",emoji:"💧"},
+ {id:"letters-five",title:"حروف الألف والباء والجيم والدال والهاء",desc:"أنشطة ممتعة لبنوتة ٤ سنوات: اسمعي الحرف، اختاريه، طابقي الصورة وفرقعي البالون — ا ب ج د ه",href:"/play/letters-five",emoji:"🔤",tag:"new"},
  {id:"fatha-sukun",title:"الفتحة مع السكون",desc:"قارئ يقرأ وهي تردد، بطاقات ناطقة، صيد السكون وبالونات كلمات — ٦ مستويات قصيرة لعمر ٤ سنوات",href:"/play/fatha-sukun",emoji:"🎈",tag:"new"},
 ];
 export const questions:Item[]=[
@@ -34,4 +35,5 @@ export const gameLinks:{slug:string;title:string}[]=[
  {slug:"juz-amma",title:"خريطة كنز جزء عمّ"},
  {slug:"adab-shurb",title:"لعبة آداب الشرب"},
  {slug:"fatha-sukun",title:"الفتحة مع السكون"},
+ {slug:"letters-five",title:"حروف الألف والباء والجيم والدال والهاء"},
 ];
