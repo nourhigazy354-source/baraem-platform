@@ -14,25 +14,40 @@ const LEVELS = [
 ] as const;
 
 // صوت «سلمى الصغيرة» الحقيقي — ملفات صوتية، لا نطق جهاز
-// a01..a05 الحروف وكلماتها، a06 اسمعي واختاري، a07 أحسنت، a08 حاولي مجددًا،
-// a09 طابقي، a10 فرقعي البالون، a11 نجمة الحروف
+// a01..a05 الحرف + كلمته (النشاط الأول فقط)، a06 اسمعي واختاري، a07 أحسنت،
+// a08 حاولي مجددًا، a09 طابقي، a10 فرقعي البالون، a11 نجمة الحروف،
+// a12..a16 اسم الحرف فقط، a17..a21 الكلمة فقط (بلا حرف)
 let currentAudio: HTMLAudioElement | null = null;
-function playClip(n: number, then?: () => void) {
+let audioToken = 0;
+// إيقاف الصوت السابق نهائيًا: لا يكمل ولا يُكمل سلسلته بعد الانتقال
+function stopAudio() {
+  audioToken++;
   try {
-    currentAudio?.pause();
+    if (currentAudio) {
+      currentAudio.onended = null;
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    }
+  } catch { /* ignore */ }
+  currentAudio = null;
+}
+function playClip(n: number, then?: () => void) {
+  stopAudio();
+  const token = audioToken;
+  try {
     const a = new Audio(`/audio/letters-five/a${String(n).padStart(2, "0")}.mp3`);
     currentAudio = a;
-    if (then) a.onended = then;
+    a.onended = () => { if (token === audioToken && then) then(); };
     a.play().catch(() => { /* مقاطعة تشغيل سابق */ });
   } catch { /* ignore */ }
 }
-function playSeq(ns: number[]) {
-  if (!ns.length) return;
-  playClip(ns[0], ns.length > 1 ? () => playSeq(ns.slice(1)) : undefined);
+function playSeq(ns: number[], done?: () => void) {
+  if (!ns.length) { done?.(); return; }
+  playClip(ns[0], () => (ns.length > 1 ? playSeq(ns.slice(1), done) : done?.()));
 }
-function letterClip(it: LetterItem) {
-  return LETTERS_FIVE.indexOf(it) + 1;
-}
+function letterWordClip(it: LetterItem) { return LETTERS_FIVE.indexOf(it) + 1; }
+function letterOnlyClip(it: LetterItem) { return 12 + LETTERS_FIVE.indexOf(it); }
+function wordOnlyClip(it: LetterItem) { return 17 + LETTERS_FIVE.indexOf(it); }
 
 // ترتيب ثابت متنوع: الصحيحة لا تكون أولًا دائمًا
 function choicesFor(item: LetterItem, round: number): LetterItem[] {
@@ -63,6 +78,7 @@ export default function LettersFiveGame({
   const [answers, setAnswers] = useState<AnswerEntry[]>([]);
   const [praise, setPraise] = useState("");
   const [wrong, setWrong] = useState("");
+  const [locked, setLocked] = useState(false);
   const [tapped, setTapped] = useState<string[]>([]);
   const [popped, setPopped] = useState<string[]>([]);
   const finishedRef = useRef(false);
@@ -72,7 +88,7 @@ export default function LettersFiveGame({
   const choices = useMemo(() => choicesFor(item, idx), [item, idx]);
   const balloons = useMemo(() => balloonOrder(idx), [idx]);
 
-  useEffect(() => () => { try { currentAudio?.pause(); } catch { /* ignore */ } }, []);
+  useEffect(() => () => stopAudio(), []);
   useEffect(() => { if (screen === "cert") playClip(11); }, [screen]);
 
   function record(q: string, given: string) {
@@ -82,6 +98,8 @@ export default function LettersFiveGame({
   }
 
   function completeLevel() {
+    stopAudio();
+    setLocked(false);
     const next = doneLevels.map((d, i) => (i === level ? true : d));
     setDoneLevels(next);
     sound.fanfare();
@@ -103,28 +121,38 @@ export default function LettersFiveGame({
   }
 
   function advance() {
+    stopAudio(); // لا يبقى صوت الحرف السابق عند الانتقال للحرف الجديد
     setWrong("");
-    if (idx + 1 < LETTERS_FIVE.length) setIdx(idx + 1);
-    else setTimeout(completeLevel, 900);
+    setLocked(false);
+    if (idx + 1 < LETTERS_FIVE.length) {
+      const ni = idx + 1;
+      setIdx(ni);
+      const nextItem = LETTERS_FIVE[ni];
+      // صوت الحرف الجديد فقط / كلمة الصورة الجديدة فقط، متزامن مع المعروض
+      if (lvl.id === "choose" || lvl.id === "balloons") setTimeout(() => playClip(letterOnlyClip(nextItem)), 250);
+      if (lvl.id === "match") setTimeout(() => playClip(wordOnlyClip(nextItem)), 250);
+    } else setTimeout(completeLevel, 400);
   }
 
   function startLevel(l: number) {
+    stopAudio();
     setLevel(l);
     setIdx(0);
     setPraise("");
     setWrong("");
+    setLocked(false);
     setTapped([]);
     setPopped([]);
     setScreen("level");
     sound.pop();
-    if (LEVELS[l].id === "choose") playSeq([6, 1]);
-    if (LEVELS[l].id === "match") playClip(9);
-    if (LEVELS[l].id === "balloons") playSeq([10, 1]);
+    if (LEVELS[l].id === "choose") playSeq([6, letterOnlyClip(LETTERS_FIVE[0])]);
+    if (LEVELS[l].id === "match") playSeq([9, wordOnlyClip(LETTERS_FIVE[0])]);
+    if (LEVELS[l].id === "balloons") playSeq([10, letterOnlyClip(LETTERS_FIVE[0])]);
   }
 
   // ١) اسمعي الحرف: اضغطي بطاقة، اسمعي اسم الحرف وكلمته، نجمة لكل حرف
   function tapCard(it: LetterItem) {
-    playClip(letterClip(it));
+    playClip(letterWordClip(it));
     sound.pop();
     if (tapped.includes(it.letter)) return;
     const next = [...tapped, it.letter];
@@ -135,14 +163,21 @@ export default function LettersFiveGame({
 
   // ٢) اختاري الحرف الذي تسمعينه / ٣) طابقي الصورة مع حرفها الأول
   function pick(it: LetterItem) {
+    if (locked) return;
     if (it.letter === item.letter) {
+      setLocked(true);
       sound.success();
-      playSeq([7, letterClip(item)]);
+      // مطابقة الصورة: مدح فقط بلا اسم حرف. اختاري الحرف: مدح + اسم الحرف فقط
+      const seq = lvl.id === "match" ? [7] : [7, letterOnlyClip(item)];
       record(
         lvl.id === "match" ? `${t("letters.level.match")}: ${item.emoji} ${item.word}` : `${t("letters.level.choose")}: ${item.name}`,
         item.letter
       );
-      setTimeout(advance, 2800);
+      // الانتقال بعد انتهاء الصوت فعليًا، لا أثناء كلامه
+      let moved = false;
+      const go = () => { if (!moved) { moved = true; advance(); } };
+      playSeq(seq, go);
+      setTimeout(go, 4500); // احتياط إن لم يصل حدث الانتهاء
     } else {
       setWrong(it.letter);
       sound.tryAgain();
@@ -153,13 +188,16 @@ export default function LettersFiveGame({
 
   // ٤) فرقعي بالون الحرف الذي تسمعينه
   function popBalloon(it: LetterItem) {
-    if (popped.includes(it.letter)) return;
+    if (locked || popped.includes(it.letter)) return;
     if (it.letter === item.letter) {
+      setLocked(true);
       sound.balloonPop();
       setPopped((p) => [...p, it.letter]);
-      playSeq([7, letterClip(item)]);
       record(`${t("letters.level.balloons")}: ${item.name}`, item.letter);
-      setTimeout(advance, 2800);
+      let moved = false;
+      const go = () => { if (!moved) { moved = true; advance(); } };
+      playSeq([7, letterOnlyClip(item)], go);
+      setTimeout(go, 4500);
     } else {
       setWrong(it.letter);
       sound.tryAgain();
@@ -227,7 +265,7 @@ export default function LettersFiveGame({
         <>
           <h2 style={{ fontSize: 28 }}>{t("letters.chooseHint")}</h2>
           <button
-            onClick={() => playSeq([6, letterClip(item)])}
+            onClick={() => playSeq([6, letterOnlyClip(item)])}
             style={{ fontSize: 26, fontWeight: 900, padding: "14px 28px", borderRadius: 999, border: "none", background: "#0f766e", color: "#fff", cursor: "pointer", margin: "12px 0 20px" }}
           >
             🔊 {t("letters.listenLetter")}
@@ -246,7 +284,7 @@ export default function LettersFiveGame({
         <>
           <h2 style={{ fontSize: 28 }}>{t("letters.matchHint")}</h2>
           <button
-            onClick={() => playClip(letterClip(item))}
+            onClick={() => playClip(wordOnlyClip(item))}
             style={{ background: "#fff7ed", border: "4px solid #fed7aa", borderRadius: 32, padding: "10px 34px", cursor: "pointer", margin: "10px 0 20px" }}
             aria-label={item.word}
           >
@@ -267,7 +305,7 @@ export default function LettersFiveGame({
         <>
           <h2 style={{ fontSize: 28 }}>{t("letters.balloonsHint")}</h2>
           <button
-            onClick={() => playSeq([10, letterClip(item)])}
+            onClick={() => playSeq([10, letterOnlyClip(item)])}
             style={{ fontSize: 26, fontWeight: 900, padding: "14px 28px", borderRadius: 999, border: "none", background: "#0f766e", color: "#fff", cursor: "pointer", margin: "12px 0 20px" }}
           >
             🔊 {t("letters.listenLetter")}
