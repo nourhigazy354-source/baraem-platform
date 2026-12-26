@@ -9,6 +9,10 @@ import FathaSukunGame from "@/components/games/fatha-sukun/FathaSukunGame";
 import { FATHA_TOTAL } from "@/lib/games/fatha-sukun";
 import LettersFiveGame from "@/components/games/letters-five/LettersFiveGame";
 import { LETTERS_FIVE_TOTAL } from "@/lib/games/letters-five";
+import WordsGardenGame from "@/components/games/words-garden/WordsGardenGame";
+import { WORDS_TOTAL } from "@/lib/games/words-garden";
+import MemoryStarsGame from "@/components/games/memory-stars/MemoryStarsGame";
+import { MEMORY_TOTAL } from "@/lib/games/memory-stars";
 import ChallengeWheel from "@/components/games/ChallengeWheel";
 import TaarufGame from "@/components/games/taaruf/TaarufGame";
 import TreasureMap from "@/components/games/juz-amma/TreasureMap";
@@ -38,8 +42,8 @@ function PlayInner() {
   const savedRef = useRef(false);
 
   const isTaaruf = slug === "taaruf-girls" || slug === "taaruf-boys";
-  const female = isTaaruf ? slug === "taaruf-girls" : slug === "letters-five" ? true : undefined;
-  const total = slug === "adab-shurb" ? ADAB_TOTAL : slug === "challenge-wheel" ? challenges.length : isTaaruf ? TAARUF_TOTAL : slug === "juz-amma" ? JUZ_TOTAL : slug === "fatha-sukun" ? FATHA_TOTAL : slug === "letters-five" ? LETTERS_FIVE_TOTAL : 0;
+  const female = isTaaruf ? slug === "taaruf-girls" : slug === "letters-five" || slug === "words-garden" || slug === "memory-stars" ? true : undefined;
+  const total = slug === "adab-shurb" ? ADAB_TOTAL : slug === "challenge-wheel" ? challenges.length : isTaaruf ? TAARUF_TOTAL : slug === "juz-amma" ? JUZ_TOTAL : slug === "fatha-sukun" ? FATHA_TOTAL : slug === "letters-five" ? LETTERS_FIVE_TOTAL : slug === "words-garden" ? WORDS_TOTAL : slug === "memory-stars" ? MEMORY_TOTAL : 0;
 
   // أي نتائج منتظرة من زيارة سابقة تُعاد محاولتها الآن
   useEffect(() => {
@@ -110,6 +114,8 @@ function PlayInner() {
       {slug === "adab-shurb" && <AdabShurbGame onFinish={finish} />}
       {slug === "fatha-sukun" && <FathaSukunGame name={name} onFinish={finish} />}
       {slug === "letters-five" && <LettersFiveGame name={name} onFinish={finish} />}
+      {slug === "words-garden" && <WordsGardenGame name={name} onFinish={finish} />}
+      {slug === "memory-stars" && <MemoryStarsGame name={name} onFinish={finish} />}
       {slug === "challenge-wheel" && (challengesReady ? <ChallengeWheel items={challenges} onFinish={finish} /> : <p className="sub" style={{ textAlign: "center" }}>{t("play.loading")}</p>)}
       {slug === "juz-amma" && (
         <TreasureMap
