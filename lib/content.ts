@@ -6,6 +6,8 @@ export const games:Item[]=[
  {id:"juz-amma",title:"خريطة كنز جزء عمّ",desc:"٣٧ محطة سورة من الناس إلى النبأ، تقدم محفوظ وشهادة عند الكنز",href:"/play/juz-amma",emoji:"🗺️"},
  {id:"adab-shurb",title:"لعبة آداب الشرب",desc:"تذكير بالدرس و٩ أنشطة متنوعة: ترتيب ومطابقة وصح/خطأ ونشاط حركي",href:"/play/adab-shurb",emoji:"💧"},
  {id:"letters-five",title:"حروف الألف والباء والجيم والدال والهاء",desc:"أنشطة ممتعة لبنوتة ٤ سنوات: اسمعي الحرف، اختاريه، طابقي الصورة وفرقعي البالون — ا ب ج د هـ",href:"/play/letters-five",emoji:"🔤",tag:"new"},
+ {id:"words-garden",title:"حديقة الكلمات",desc:"لعبة لغة لبنوتات ٩ سنوات: معنى الكلمة وضدها وجمعها وترتيب الجملة — بصوت ونجوم وشهادة",href:"/play/words-garden",emoji:"🌷",tag:"new"},
+ {id:"memory-stars",title:"نجوم الذاكرة",desc:"لعبة ذكاء وذاكرة لبنوتات ٩ سنوات: بطاقات ذاكرة وتسلسل وما المختلف وأنماط — بصوت ونجوم وشهادة",href:"/play/memory-stars",emoji:"🧠",tag:"new"},
  {id:"fatha-sukun",title:"الفتحة مع السكون",desc:"قارئ يقرأ وهي تردد، بطاقات ناطقة، صيد السكون وبالونات كلمات — ٦ مستويات قصيرة لعمر ٤ سنوات",href:"/play/fatha-sukun",emoji:"🎈",tag:"new"},
 ];
 export const questions:Item[]=[
@@ -36,4 +38,6 @@ export const gameLinks:{slug:string;title:string}[]=[
  {slug:"adab-shurb",title:"لعبة آداب الشرب"},
  {slug:"fatha-sukun",title:"الفتحة مع السكون"},
  {slug:"letters-five",title:"حروف الألف والباء والجيم والدال والهاء"},
+ {slug:"words-garden",title:"حديقة الكلمات"},
+ {slug:"memory-stars",title:"نجوم الذاكرة"},
 ];
