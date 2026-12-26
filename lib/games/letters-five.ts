@@ -13,7 +13,7 @@ export const LETTERS_FIVE: LetterItem[] = [
   { letter: "ب", name: "بَاء", word: "بطة", wordSay: "بَطَّة", emoji: "🦆", color: "#ec4899" },
   { letter: "ج", name: "جِيم", word: "جمل", wordSay: "جَمَل", emoji: "🐪", color: "#14b8a6" },
   { letter: "د", name: "دَال", word: "دجاجة", wordSay: "دَجَاجَة", emoji: "🐔", color: "#8b5cf6" },
-  { letter: "ه", name: "هَاء", word: "هلال", wordSay: "هِلَال", emoji: "🌙", color: "#3b82f6" },
+  { letter: "هـ", name: "هَاء", word: "هدهد", wordSay: "هُدْهُد", emoji: "🐦", color: "#3b82f6" },
 ];
 
 // ٤ أنشطة × ٥ حروف = ٢٠ نجمة
