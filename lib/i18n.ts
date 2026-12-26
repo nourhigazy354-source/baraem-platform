@@ -318,8 +318,8 @@ const ar:Dict={
   "sec.friday.s":"ألعاب متنوعة عن سنن يوم الجمعة: عدّاد الصلاة على النبي، أضئ السنن، اختيار وصح/خطأ وترتيب ومطابقة — برابط خاص لكل طالب",
   "friday.hint":"الطالب بيفتح الرابط وبيلعب أنشطة الجمعة بس — ما بيشوف باقي الموقع — وبعد ما يخلّص بتظهر نتيجته في لوحتك 🌸",
   "friday.resultTitle":"أنشطة يوم الجمعة 🕌",
-  "item.letters-five.t":"حروف الألف والباء والجيم والدال والهاء","item.letters-five.d":"أنشطة ممتعة لبنوتة ٤ سنوات: اسمعي الحرف، اختاريه، طابقي الصورة وفرقعي البالون — ا ب ج د ه",
-  "play.letters-five":"حُرُوفِي الْخَمْسَةُ 🔤","letters.mapTitle":"اختاري نشاطًا يا بطلة 🌸","letters.level.listen":"اسمعي الحرف","letters.level.choose":"اختاري الحرف","letters.level.match":"طابقي الصورة","letters.level.balloons":"بالونات الحروف","letters.listenHint":"اضغطي حرفًا واسمعيه 👂","letters.chooseHint":"اسمعي الحرف واختاريه 🎧","letters.matchHint":"ما أول حرف في الصورة؟ 🖼️","letters.balloonsHint":"فرقعي بالون الحرف الذي تسمعينه 🎈","letters.listenLetter":"اسمعي الحرف","letters.tryAgainSay":"لا بأس، حاولي مرة ثانية","letters.certTitle":"شهادة بطلة الحروف 👑","letters.certTo":"تُمنح هذه الشهادة إلى البطلة","letters.certBody":"تعلمت حروف الألف والباء والجيم والدال والهاء بفرح 🌸","dash.secLetters":"🔤 حروف ا ب ج د ه",
+  "item.letters-five.t":"حروف الألف والباء والجيم والدال والهاء","item.letters-five.d":"أنشطة ممتعة لبنوتة ٤ سنوات: اسمعي الحرف، اختاريه، طابقي الصورة وفرقعي البالون — ا ب ج د هـ",
+  "play.letters-five":"حُرُوفِي الْخَمْسَةُ 🔤","letters.mapTitle":"اختاري نشاطًا يا بطلة 🌸","letters.level.listen":"اسمعي الحرف","letters.level.choose":"اختاري الحرف","letters.level.match":"طابقي الصورة","letters.level.balloons":"بالونات الحروف","letters.listenHint":"اضغطي حرفًا واسمعيه 👂","letters.chooseHint":"اسمعي الحرف واختاريه 🎧","letters.matchHint":"ما أول حرف في الصورة؟ 🖼️","letters.balloonsHint":"فرقعي بالون الحرف الذي تسمعينه 🎈","letters.listenLetter":"اسمعي الحرف","letters.tryAgainSay":"لا بأس، حاولي مرة ثانية","letters.certTitle":"شهادة بطلة الحروف 👑","letters.certTo":"تُمنح هذه الشهادة إلى البطلة","letters.certBody":"تعلمت حروف الألف والباء والجيم والدال والهاء بفرح 🌸","dash.secLetters":"🔤 حروف ا ب ج د هـ",
 };
 const en:Dict={
   "brand":"Baraem Itkan Platform","brandSub":"Games, cards and parties for little Qur'an learners",
@@ -614,8 +614,8 @@ const en:Dict={
   "sec.friday.s":"Varied games about Friday sunnahs: salawat counter, light the sunnahs, choice, true/false, ordering and matching — with a personal link per student",
   "friday.hint":"The student opens the link and plays only the Friday activities — without seeing the rest of the site — and their result appears in your dashboard 🌸",
   "friday.resultTitle":"Friday activities 🕌",
-  "item.letters-five.t":"Letters Alif, Ba, Jeem, Dal, Ha","item.letters-five.d":"Fun activities for a 4-year-old girl: listen, choose, match the picture, pop the balloon — ا ب ج د ه",
-  "play.letters-five":"My Five Letters 🔤","dash.secLetters":"🔤 Letters ا ب ج د ه",
+  "item.letters-five.t":"Letters Alif, Ba, Jeem, Dal, Ha","item.letters-five.d":"Fun activities for a 4-year-old girl: listen, choose, match the picture, pop the balloon — ا ب ج د هـ",
+  "play.letters-five":"My Five Letters 🔤","dash.secLetters":"🔤 Letters ا ب ج د هـ",
 };
 const de:Dict={
   "brand":"Baraem-Itkan-Plattform","brandSub":"Spiele, Karten und Feste für kleine Koranlernende",
@@ -910,8 +910,8 @@ const de:Dict={
   "sec.friday.s":"Abwechslungsreiche Spiele zu den Freitags-Sunna: Salawat-Zähler, Sunna erleuchten, Auswahl, Wahr/Falsch, Reihenfolge und Zuordnung — mit persönlichem Schülerlink",
   "friday.hint":"Der Schüler öffnet den Link und spielt nur die Freitagsaktivitäten — ohne den Rest der Seite — und sein Ergebnis erscheint in deinem Dashboard 🌸",
   "friday.resultTitle":"Freitagsaktivitäten 🕌",
-  "item.letters-five.t":"Buchstaben Alif, Ba, Dschim, Dal, Ha","item.letters-five.d":"Spaß für ein 4-jähriges Mädchen: hören, wählen, Bild zuordnen, Ballon platzen lassen — ا ب ج د ه",
-  "play.letters-five":"Meine fünf Buchstaben 🔤","dash.secLetters":"🔤 Buchstaben ا ب ج د ه",
+  "item.letters-five.t":"Buchstaben Alif, Ba, Dschim, Dal, Ha","item.letters-five.d":"Spaß für ein 4-jähriges Mädchen: hören, wählen, Bild zuordnen, Ballon platzen lassen — ا ب ج د هـ",
+  "play.letters-five":"Meine fünf Buchstaben 🔤","dash.secLetters":"🔤 Buchstaben ا ب ج د هـ",
 };
 const tr:Dict={
   "brand":"Baraem İtkan Platformu","brandSub":"Küçük Kur'an öğrencileri için oyunlar, kartlar ve kutlamalar",
@@ -1206,8 +1206,8 @@ const tr:Dict={
   "sec.friday.s":"Cuma sünnetleri hakkında çeşitli oyunlar: salavat sayacı, sünnetleri aydınlat, seçim, doğru/yanlış, sıralama ve eşleştirme — her öğrenciye özel bağlantıyla",
   "friday.hint":"Öğrenci bağlantıyı açar ve yalnızca Cuma aktivitelerini oynar — sitenin geri kalanını görmez — sonucu panelinizde görünür 🌸",
   "friday.resultTitle":"Cuma aktiviteleri 🕌",
-  "item.letters-five.t":"Elif, Be, Cim, Dal, He Harfleri","item.letters-five.d":"4 yaşındaki kız için eğlenceli etkinlikler: dinle, seç, resmi eşleştir, balonu patlat — ا ب ج د ه",
-  "play.letters-five":"Beş Harfim 🔤","dash.secLetters":"🔤 Harfler ا ب ج د ه",
+  "item.letters-five.t":"Elif, Be, Cim, Dal, He Harfleri","item.letters-five.d":"4 yaşındaki kız için eğlenceli etkinlikler: dinle, seç, resmi eşleştir, balonu patlat — ا ب ج د هـ",
+  "play.letters-five":"Beş Harfim 🔤","dash.secLetters":"🔤 Harfler ا ب ج د هـ",
 };
 
 export const DICTS:Record<Lang,Dict>={ar,en,de,tr};
