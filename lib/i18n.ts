@@ -323,7 +323,7 @@ const ar:Dict={
   "item.words-garden.t":"حديقة الكلمات","item.words-garden.d":"لعبة لغة لبنوتات ٩ سنوات: معنى الكلمة وضدها وجمعها وترتيب الجملة — بصوت ونجوم وشهادة",
   "play.words-garden":"حَدِيقَةُ الْكَلِمَاتِ 🌷","words.mapTitle":"اختاري نشاطًا يا بطلة 🌸","words.level.meaning":"معنى الكلمة","words.level.knowledge":"تحدّي المعلومات","words.level.plural":"جمع الكلمة","words.level.sentence":"رتّبي الجملة","words.listenQ":"اسمعي السؤال","words.sentenceHint":"اضغطي الكلمات بالترتيب الصحيح 🌼","words.certTitle":"شهادة بطلة الكلمات 👑","words.certTo":"تُمنح هذه الشهادة إلى البطلة","words.certBody":"أنهت أنشطة حديقة الكلمات كلها بفرح 🌷","words.downloadCert":"⬇ تحميل الشهادة",
   "item.memory-stars.t":"نجوم الذاكرة","item.memory-stars.d":"لعبة ذكاء وذاكرة لبنوتات ٩ سنوات: بطاقات ذاكرة وتسلسل وما المختلف وأنماط — بصوت ونجوم وشهادة",
-  "play.memory-stars":"نُجُومُ الذَّاكِرَةِ 🧠","memory.mapTitle":"اختاري نشاطًا يا بطلة 🌸","memory.level.pairs":"بطاقات الذاكرة","memory.level.sequence":"تذكّري التسلسل","memory.level.odd":"ما المختلف؟","memory.level.pattern":"أكملي النمط","memory.listen":"اسمعي التعليمات","memory.pairsHint":"اقلبي بطاقتين وابحثي عن الزوجين 🃏","memory.seqWatch":"انظري جيدًا وتذكّري الترتيب 👀","memory.seqRepeat":"الآن اضغطي الصور بنفس الترتيب 🧠","memory.oddHint":"أي صورة لا تشبه الباقي؟ 🔍","memory.patternHint":"ما الصورة التالية في النمط؟ 🧩","memory.certTitle":"شهادة بطلة الذاكرة 👑","memory.certTo":"تُمنح هذه الشهادة إلى البطلة","memory.certBody":"أنهت أنشطة نجوم الذاكرة كلها بذكاء 🧠","memory.downloadCert":"⬇ تحميل الشهادة",
+  "play.memory-stars":"نُجُومُ الذَّاكِرَةِ 🧠","item.fetch-race.t":"سباق الإحضار","item.fetch-race.d":"لعبة صفية بقيادة المعلمة: تظهر صورة شيء من البيت والأسرع في إحضاره يفوز بنجمة — مؤقت ولوحة نجوم","play.fetch-race":"سِبَاقُ الْإِحْضَارِ 🏃","memory.mapTitle":"اختاري نشاطًا يا بطلة 🌸","memory.level.pairs":"بطاقات الذاكرة","memory.level.sequence":"تذكّري التسلسل","memory.level.odd":"ما المختلف؟","memory.level.pattern":"أكملي النمط","memory.listen":"اسمعي التعليمات","memory.pairsHint":"اقلبي بطاقتين وابحثي عن الزوجين 🃏","memory.seqWatch":"انظري جيدًا وتذكّري الترتيب 👀","memory.seqRepeat":"الآن اضغطي الصور بنفس الترتيب 🧠","memory.oddHint":"أي صورة لا تشبه الباقي؟ 🔍","memory.patternHint":"ما الصورة التالية في النمط؟ 🧩","memory.certTitle":"شهادة بطلة الذاكرة 👑","memory.certTo":"تُمنح هذه الشهادة إلى البطلة","memory.certBody":"أنهت أنشطة نجوم الذاكرة كلها بذكاء 🧠","memory.downloadCert":"⬇ تحميل الشهادة",
 };
 const en:Dict={
   "brand":"Baraem Itkan Platform","brandSub":"Games, cards and parties for little Qur'an learners",
@@ -621,7 +621,7 @@ const en:Dict={
   "item.letters-five.t":"Letters Alif, Ba, Jeem, Dal, Ha","item.letters-five.d":"Fun activities for a 4-year-old girl: listen, choose, match the picture, pop the balloon — ا ب ج د هـ",
   "play.letters-five":"My Five Letters 🔤","dash.secLetters":"🔤 Letters ا ب ج د هـ",
   "item.words-garden.t":"Word Garden","item.words-garden.d":"Language game for 9-year-old girls: meanings, opposites, plurals and sentence order — with sound, stars and a certificate","play.words-garden":"Word Garden 🌷",
-  "item.memory-stars.t":"Memory Stars","item.memory-stars.d":"Brain and memory game for 9-year-old girls: memory cards, sequences, odd one out and patterns — with sound, stars and a certificate","play.memory-stars":"Memory Stars 🧠",
+  "item.memory-stars.t":"Memory Stars","item.memory-stars.d":"Brain and memory game for 9-year-old girls: memory cards, sequences, odd one out and patterns — with sound, stars and a certificate","play.memory-stars":"Memory Stars 🧠","item.fetch-race.t":"Fetch Race","item.fetch-race.d":"Teacher-led class game: a household item appears and the fastest to fetch it wins a star — timer and star board","play.fetch-race":"Fetch Race 🏃",
 };
 const de:Dict={
   "brand":"Baraem-Itkan-Plattform","brandSub":"Spiele, Karten und Feste für kleine Koranlernende",
@@ -919,7 +919,7 @@ const de:Dict={
   "item.letters-five.t":"Buchstaben Alif, Ba, Dschim, Dal, Ha","item.letters-five.d":"Spaß für ein 4-jähriges Mädchen: hören, wählen, Bild zuordnen, Ballon platzen lassen — ا ب ج د هـ",
   "play.letters-five":"Meine fünf Buchstaben 🔤","dash.secLetters":"🔤 Buchstaben ا ب ج د هـ",
   "item.words-garden.t":"Wortgarten","item.words-garden.d":"Sprachspiel für 9-jährige Mädchen: Bedeutungen, Gegenteile, Plural und Satzordnung — mit Ton, Sternen und Urkunde","play.words-garden":"Wortgarten 🌷",
-  "item.memory-stars.t":"Gedächtnissterne","item.memory-stars.d":"Denk- und Gedächtnisspiel für 9-jährige Mädchen: Memory, Reihenfolgen, Unterschiede und Muster — mit Ton, Sternen und Urkunde","play.memory-stars":"Gedächtnissterne 🧠",
+  "item.memory-stars.t":"Gedächtnissterne","item.memory-stars.d":"Denk- und Gedächtnisspiel für 9-jährige Mädchen: Memory, Reihenfolgen, Unterschiede und Muster — mit Ton, Sternen und Urkunde","play.memory-stars":"Gedächtnissterne 🧠","item.fetch-race.t":"Hol-Wettlauf","item.fetch-race.d":"Klassenspiel mit der Lehrerin: Ein Haushaltsgegenstand erscheint, wer ihn am schnellsten holt, gewinnt einen Stern","play.fetch-race":"Hol-Wettlauf 🏃",
 };
 const tr:Dict={
   "brand":"Baraem İtkan Platformu","brandSub":"Küçük Kur'an öğrencileri için oyunlar, kartlar ve kutlamalar",
@@ -1217,7 +1217,7 @@ const tr:Dict={
   "item.letters-five.t":"Elif, Be, Cim, Dal, He Harfleri","item.letters-five.d":"4 yaşındaki kız için eğlenceli etkinlikler: dinle, seç, resmi eşleştir, balonu patlat — ا ب ج د هـ",
   "play.letters-five":"Beş Harfim 🔤","dash.secLetters":"🔤 Harfler ا ب ج د هـ",
   "item.words-garden.t":"Kelime Bahçesi","item.words-garden.d":"9 yaşındaki kızlar için dil oyunu: anlamlar, zıt anlamlar, çoğullar ve cümle sıralama — ses, yıldız ve sertifika ile","play.words-garden":"Kelime Bahçesi 🌷",
-  "item.memory-stars.t":"Hafıza Yıldızları","item.memory-stars.d":"9 yaşındaki kızlar için zeka ve hafıza oyunu: hafıza kartları, sıralar, farklı olan ve desenler — ses, yıldız ve sertifika ile","play.memory-stars":"Hafıza Yıldızları 🧠",
+  "item.memory-stars.t":"Hafıza Yıldızları","item.memory-stars.d":"9 yaşındaki kızlar için zeka ve hafıza oyunu: hafıza kartları, sıralar, farklı olan ve desenler — ses, yıldız ve sertifika ile","play.memory-stars":"Hafıza Yıldızları 🧠","item.fetch-race.t":"Getirme Yarışı","item.fetch-race.d":"Öğretmen yönetiminde sınıf oyunu: Evden bir eşya belirir, en hızlı getiren yıldız kazanır","play.fetch-race":"Getirme Yarışı 🏃",
 };
 
 export const DICTS:Record<Lang,Dict>={ar,en,de,tr};
