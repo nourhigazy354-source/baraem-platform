@@ -8,6 +8,7 @@ export const games:Item[]=[
  {id:"letters-five",title:"حروف الألف والباء والجيم والدال والهاء",desc:"أنشطة ممتعة لبنوتة ٤ سنوات: اسمعي الحرف، اختاريه، طابقي الصورة وفرقعي البالون — ا ب ج د هـ",href:"/play/letters-five",emoji:"🔤",tag:"new"},
  {id:"words-garden",title:"حديقة الكلمات",desc:"لعبة لغة لبنوتات ٩ سنوات: معنى الكلمة وضدها وجمعها وترتيب الجملة — بصوت ونجوم وشهادة",href:"/play/words-garden",emoji:"🌷",tag:"new"},
  {id:"memory-stars",title:"نجوم الذاكرة",desc:"لعبة ذكاء وذاكرة لبنوتات ٩ سنوات: بطاقات ذاكرة وتسلسل وما المختلف وأنماط — بصوت ونجوم وشهادة",href:"/play/memory-stars",emoji:"🧠",tag:"new"},
+ {id:"fetch-race",title:"سباق الإحضار",desc:"لعبة صفية بقيادة المعلمة: تظهر صورة شيء من البيت والأسرع في إحضاره يفوز بنجمة — مؤقت ولوحة نجوم",href:"/play/fetch-race",emoji:"🏃",tag:"new"},
  {id:"fatha-sukun",title:"الفتحة مع السكون",desc:"قارئ يقرأ وهي تردد، بطاقات ناطقة، صيد السكون وبالونات كلمات — ٦ مستويات قصيرة لعمر ٤ سنوات",href:"/play/fatha-sukun",emoji:"🎈",tag:"new"},
 ];
 export const questions:Item[]=[
@@ -40,4 +41,5 @@ export const gameLinks:{slug:string;title:string}[]=[
  {slug:"letters-five",title:"حروف الألف والباء والجيم والدال والهاء"},
  {slug:"words-garden",title:"حديقة الكلمات"},
  {slug:"memory-stars",title:"نجوم الذاكرة"},
+ {slug:"fetch-race",title:"سباق الإحضار"},
 ];
