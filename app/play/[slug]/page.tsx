@@ -12,6 +12,8 @@ import { LETTERS_FIVE_TOTAL } from "@/lib/games/letters-five";
 import WordsGardenGame from "@/components/games/words-garden/WordsGardenGame";
 import { WORDS_TOTAL } from "@/lib/games/words-garden";
 import MemoryStarsGame from "@/components/games/memory-stars/MemoryStarsGame";
+import FetchRaceGame from "@/components/games/fetch-race/FetchRaceGame";
+import { FETCH_TOTAL } from "@/lib/games/fetch-race";
 import { MEMORY_TOTAL } from "@/lib/games/memory-stars";
 import ChallengeWheel from "@/components/games/ChallengeWheel";
 import TaarufGame from "@/components/games/taaruf/TaarufGame";
@@ -31,10 +33,11 @@ function PlayInner() {
   const preset = (search.get("name") || "").trim();
   const teacher = (search.get("t") || "").trim().toLowerCase();
   const teacherName = (search.get("tn") || "").trim().slice(0,60);
-  const [name, setName] = useState(preset);
-  const [started, setStarted] = useState(false);
+  const [name, setName] = useState(preset || (slug === "fetch-race" ? "أبطال الحلقة" : ""));
+  const [started, setStarted] = useState(slug === "fetch-race");
   const [done, setDone] = useState(false);
   const [score, setScore] = useState(0);
+  const [totalOverride, setTotalOverride] = useState<number | null>(null);
   const [saved, setSaved] = useState<SaveOutcome | null>(null);
   const [burst, setBurst] = useState(0);
   const [challenges, setChallenges] = useState<string[]>(CHALLENGES);
@@ -43,7 +46,7 @@ function PlayInner() {
 
   const isTaaruf = slug === "taaruf-girls" || slug === "taaruf-boys";
   const female = isTaaruf ? slug === "taaruf-girls" : slug === "letters-five" || slug === "words-garden" || slug === "memory-stars" ? true : undefined;
-  const total = slug === "adab-shurb" ? ADAB_TOTAL : slug === "challenge-wheel" ? challenges.length : isTaaruf ? TAARUF_TOTAL : slug === "juz-amma" ? JUZ_TOTAL : slug === "fatha-sukun" ? FATHA_TOTAL : slug === "letters-five" ? LETTERS_FIVE_TOTAL : slug === "words-garden" ? WORDS_TOTAL : slug === "memory-stars" ? MEMORY_TOTAL : 0;
+  const total = slug === "adab-shurb" ? ADAB_TOTAL : slug === "challenge-wheel" ? challenges.length : isTaaruf ? TAARUF_TOTAL : slug === "juz-amma" ? JUZ_TOTAL : slug === "fatha-sukun" ? FATHA_TOTAL : slug === "letters-five" ? LETTERS_FIVE_TOTAL : slug === "words-garden" ? WORDS_TOTAL : slug === "memory-stars" ? MEMORY_TOTAL : slug === "fetch-race" ? FETCH_TOTAL : 0;
 
   // أي نتائج منتظرة من زيارة سابقة تُعاد محاولتها الآن
   useEffect(() => {
@@ -62,15 +65,16 @@ function PlayInner() {
     return () => { cancelled = true; };
   }, [slug, teacher]);
 
-  async function saveScore(finalScore: number, answers?: AnswerEntry[]) {
+  async function saveScore(finalScore: number, answers?: AnswerEntry[], totalOverride?: number) {
     setScore(finalScore);
     if (savedRef.current) return;
     savedRef.current = true;
-    setSaved(await saveResult(name.trim() || "بدون اسم", slug, finalScore, total, teacher, answers));
+    setSaved(await saveResult(name.trim() || "بدون اسم", slug, finalScore, totalOverride ?? total, teacher, answers));
   }
 
-  function finish(finalScore: number, answers?: AnswerEntry[]) {
-    void saveScore(finalScore, answers);
+  function finish(finalScore: number, answers?: AnswerEntry[], totalOverride?: number) {
+    if (totalOverride !== undefined) setTotalOverride(totalOverride);
+    void saveScore(finalScore, answers, totalOverride);
     setDone(true);
     setBurst((b) => b + 1);
     sound.fanfare();
@@ -101,7 +105,7 @@ function PlayInner() {
       started={started}
       done={done}
       score={score}
-      total={total}
+      total={totalOverride ?? total}
       saved={saved}
       burst={burst}
       onNameChange={setName}
@@ -116,6 +120,7 @@ function PlayInner() {
       {slug === "letters-five" && <LettersFiveGame name={name} onFinish={finish} />}
       {slug === "words-garden" && <WordsGardenGame name={name} onFinish={finish} />}
       {slug === "memory-stars" && <MemoryStarsGame name={name} onFinish={finish} />}
+      {slug === "fetch-race" && <FetchRaceGame onFinish={finish} />}
       {slug === "challenge-wheel" && (challengesReady ? <ChallengeWheel items={challenges} onFinish={finish} /> : <p className="sub" style={{ textAlign: "center" }}>{t("play.loading")}</p>)}
       {slug === "juz-amma" && (
         <TreasureMap
