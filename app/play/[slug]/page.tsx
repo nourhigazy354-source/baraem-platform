@@ -66,6 +66,9 @@ function PlayInner() {
   }, [slug, teacher]);
 
   async function saveScore(finalScore: number, answers?: AnswerEntry[], totalOverride?: number) {
+    // Never save a score above the game total (e.g. a replayed level).
+    const cap = totalOverride ?? total;
+    if (cap > 0) finalScore = Math.min(finalScore, cap);
     setScore(finalScore);
     if (savedRef.current) return;
     savedRef.current = true;
