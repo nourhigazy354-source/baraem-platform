@@ -65,7 +65,10 @@ export function getTeacher():{email:string;name:string;surname:string}{
     const t=JSON.parse(localStorage.getItem(TEACHER_KEY)||"{}");
     const localOk=t.email&&String(t.email).toLowerCase()===email;
     const name=metaName||(localOk?String(t.name||""):"");
-    const surname=metaSurname||(localOk?String(t.surname||""):"");
+    let surname=metaSurname||(localOk?String(t.surname||""):"");
+    // Google gives only a full name ("Nour Higazy") with no separate surname:
+    // derive it from the last word so the dashboard does not warn it is missing.
+    if(!surname&&name.trim().split(/\s+/).length>1)surname=name.trim().split(/\s+/).pop()||"";
     if(name){saveTeacher(email,name,surname);return{email,name,surname};}
   }catch{}
   return{email,name:email?email.split("@")[0]:"",surname:metaSurname};
