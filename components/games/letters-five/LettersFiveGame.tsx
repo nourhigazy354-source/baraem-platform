@@ -92,7 +92,8 @@ export default function LettersFiveGame({
   useEffect(() => { if (screen === "cert") playClip(11); }, [screen]);
 
   function record(q: string, given: string) {
-    setStars((s) => s + 1);
+    // Cap at the game total: replaying a finished level must not exceed 20/20.
+    setStars((s) => Math.min(s + 1, LETTERS_FIVE.length * LEVELS.length));
     setAnswers((a) => [...a, { q, given, correct: given, type: "letters", section: "letters" }]);
     setPraise(PRAISE[Math.floor(Math.random() * PRAISE.length)]);
   }
