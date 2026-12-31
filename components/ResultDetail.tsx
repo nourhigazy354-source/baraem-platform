@@ -205,7 +205,7 @@ export default function ResultDetail({
     x.font = "900 52px Cairo,sans-serif";
     const gradeText = grade.trim()
       ? `${t("dash.finalGrade")}: ${grade.trim()}`
-      : t("dash.scoreOf", { score: result.score, total: result.total });
+      : t("dash.scoreOf", { score: result.total > 0 ? Math.min(result.score, result.total) : result.score, total: result.total });
     x.fillText(gradeText, W / 2, 907);
 
     let y = 977;
@@ -320,7 +320,7 @@ export default function ResultDetail({
         </h4>
         <label style={{ display: "block", fontWeight: 800, marginBottom: 6 }}>{t("dash.finalGrade")}</label>
         <input value={grade} onChange={(e) => setGrade(e.target.value)}
-          placeholder={t("dash.gradePlaceholder", { score: result.score, total: result.total })}
+          placeholder={t("dash.gradePlaceholder", { score: result.total > 0 ? Math.min(result.score, result.total) : result.score, total: result.total })}
           style={inputStyle} />
         <label style={{ display: "block", fontWeight: 800, margin: "14px 0 6px" }}>
           {exam ? t("dash.mistakesNote") : t("dash.teacherNote")}
