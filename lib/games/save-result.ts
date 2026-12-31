@@ -77,7 +77,8 @@ export async function saveResult(
   teacher_email: string,
   answers?: AnswerEntry[]
 ): Promise<SaveOutcome> {
-  const row: ResultRow = { student_name, game_slug, score, total };
+  const cappedScore = total > 0 ? Math.min(Math.max(score, 0), total) : score;
+  const row: ResultRow = { student_name, game_slug, score: cappedScore, total };
   if (teacher_email) row.teacher_email = teacher_email;
   if (answers && answers.length) row.answers = answers;
   if (await postWithRetry(row)) return "saved";
