@@ -151,7 +151,7 @@ export default function Dashboard(){
             {corrected&&<span style={{display:"inline-block",marginInlineStart:8,background:"#bbf7d0",color:"#065f46",borderRadius:999,padding:"2px 10px",fontSize:14,fontWeight:900}}>{t("dash.corrected")}</span>}
             <span style={{display:"inline-block",marginInlineStart:8,background:"#0f766e",color:"#fff",borderRadius:999,padding:"3px 12px",fontSize:14,fontWeight:900,whiteSpace:"nowrap"}}>{open?"🔼":openLabel+" 🔽"}</span>
           </td>
-          <td style={{padding:12}}>{r.grade?`${t("dash.finalGrade")}: ${r.grade}`:t("dash.scoreOf",{score:r.score,total:r.total})}</td>
+          <td style={{padding:12}}>{r.grade?`${t("dash.finalGrade")}: ${r.grade}`:t("dash.scoreOf",{score:r.total>0?Math.min(r.score,r.total):r.score,total:r.total})}</td>
           <td style={{padding:12}}>{new Date(r.created_at).toLocaleString(LOCALES[lang],{dateStyle:"medium",timeStyle:"short"})}</td>
         </tr>
         {open&&<tr key={r.id+"-a"} style={{background:"#fffdf7"}}>
